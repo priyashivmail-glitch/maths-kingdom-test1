@@ -1,0 +1,38 @@
+# MONTH 2 ONWARD (agent-based plan): a nightly run of all tests that posts a short
+# summary issue. To switch it on, move this file to .github/workflows/nightly-tests.yml.
+# Free: uses GitHub Actions minutes only, no AI.
+name: Nightly tests
+on:
+  schedule:
+    - cron: "30 20 * * *"   # 20:30 UTC = 2 am in India
+  workflow_dispatch:
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - name: Run tests
+        id: tests
+        run: |
+          set +e
+          npm test > results.txt 2>&1
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+      - name: Post summary issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ steps.tests.outputs.status }}" = "0" ]; then RESULT="all checks passed"; else RESULT="some checks failed"; fi
+          { echo "Nightly tests on $(date -u +%Y-%m-%d): $RESULT."; echo; echo '```'; grep -E '^(PASS|FAIL)|checks? (passed|failed)' results.txt; echo '```'; } > body.md
+          gh issue create --title "Nightly tests $(date -u +%Y-%m-%d): $RESULT" --body-file body.md

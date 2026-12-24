@@ -1,0 +1,36 @@
+# Never upload these: keys, passwords and signing files
+android-app/keystore/
+*.p12
+*.jks
+*.keystore
+*.pem
+*.key
+password*.txt
+*password*.txt
+upload-key*
+.env
+.env.*
+service-account*.json
+*-firebase-adminsdk-*.json
+
+# Built by npm test, not needed on GitHub
+test.html
+node_modules/
+
+# Android build output (Bubblewrap, week 4)
+*.apk
+*.aab
+*.idsig
+
+# Firebase local files
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Computer clutter
+.DS_Store
+Thumbs.db

@@ -1,0 +1,67 @@
+[
+ {
+  "priority": "1: in the CBSE book",
+  "topic_id": "L1",
+  "what_to_add": "Length in cm and m: estimate, measure with a ruler, compare (Maths Mela chapter 10)"
+ },
+ {
+  "priority": "1: in the CBSE book",
+  "topic_id": "H1",
+  "what_to_add": "Tally marks and collecting data (chapters 1 and 14)"
+ },
+ {
+  "priority": "1: in the CBSE book",
+  "topic_id": "T2",
+  "what_to_add": "Calendar at Class 3: dates, months, days later (chapter 13)"
+ },
+ {
+  "priority": "1: in the CBSE book",
+  "topic_id": "G1, G4, G5",
+  "what_to_add": "Shapes on dot grids, diagonals, tiling and symmetry (chapters 5 and 14)"
+ },
+ {
+  "priority": "1: in the CBSE book",
+  "topic_id": "N1, F2, F3",
+  "what_to_add": "Number names, number line to 1,000, fraction of a collection, 1/2 and 1/4 on a number line"
+ },
+ {
+  "priority": "1: in the CBSE book",
+  "topic_id": "M1, D1",
+  "what_to_add": "Arrays and grouping pictures for multiplication and division"
+ },
+ {
+  "priority": "1: in the CBSE book",
+  "topic_id": "Chapter map",
+  "what_to_add": "Swap the app's demo CBSE order for the real 14 Maths Mela chapters in the table above"
+ },
+ {
+  "priority": "2: ICSE and Olympiad",
+  "topic_id": "N4, N7",
+  "what_to_add": "4-digit numbers and Roman numerals at Class 3"
+ },
+ {
+  "priority": "2: ICSE and Olympiad",
+  "topic_id": "Y1, D3",
+  "what_to_add": "Rupees and paise; division with remainders"
+ },
+ {
+  "priority": "2: ICSE and Olympiad",
+  "topic_id": "G3, L4, L5",
+  "what_to_add": "Lines and rays, unit conversion at Class 3, temperature"
+ },
+ {
+  "priority": "2: ICSE and Olympiad",
+  "topic_id": "R1",
+  "what_to_add": "Class 3 reasoning types: coding-decoding, ranking, figure matrix, embedded figures, mirror images"
+ },
+ {
+  "priority": "3: competitors only",
+  "topic_id": "R2",
+  "what_to_add": "Sudoku, magic squares, riddles and Venn diagrams (Curious Junior's Mental Maths course)"
+ },
+ {
+  "priority": "3: competitors only",
+  "topic_id": "M3, M4, D4, A4, N5, N6",
+  "what_to_add": "Properties, x and / by tens, estimating, odd and even, rounding"
+ }
+]

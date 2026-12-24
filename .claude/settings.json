@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./android-app/keystore/**)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.jks)",
+      "Read(./**/*.keystore)",
+      "Read(./**/password*.txt)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}

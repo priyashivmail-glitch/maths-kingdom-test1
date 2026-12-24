@@ -1,0 +1,13 @@
+{
+  "name": "maths-kingdom",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Maths Kingdom: a self-paced maths app for Classes 1 to 5",
+  "scripts": {
+    "build": "node -e \"const {spawnSync}=require('child_process');for(const p of ['python3','python','py']){const r=spawnSync(p,['src/build.py'],{stdio:'inherit'});if(!r.error)process.exit(r.status)}console.error('Python 3 not found');process.exit(1)\"",
+    "test": "node tests/run-all.js"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
