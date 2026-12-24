@@ -1,0 +1,86 @@
+[
+ {
+  "chapter": "1",
+  "title": "What's in a Name?",
+  "maths_in_it": "Counting, number names, tally marks",
+  "app_skill_today": "c3_pv partly; tally marks new"
+ },
+ {
+  "chapter": "2",
+  "title": "Toy Joy",
+  "maths_in_it": "2D and 3D shapes, faces of 3D objects",
+  "app_skill_today": "c3_shape"
+ },
+ {
+  "chapter": "3",
+  "title": "Double Century",
+  "maths_in_it": "Numbers to 200, place value, number line, estimate then count",
+  "app_skill_today": "c3_pv"
+ },
+ {
+  "chapter": "4",
+  "title": "Vacation with My Nani Maa",
+  "maths_in_it": "Add and subtract to 200, choosing the operation",
+  "app_skill_today": "c3_addsub"
+ },
+ {
+  "chapter": "5",
+  "title": "Fun with Shapes",
+  "maths_in_it": "2D shapes in any orientation, dot grids, sides, corners, diagonals",
+  "app_skill_today": "New (c2_shapes is Class 2)"
+ },
+ {
+  "chapter": "6",
+  "title": "House of Hundreds I",
+  "maths_in_it": "Numbers to 500, number line, place value",
+  "app_skill_today": "c3_pv"
+ },
+ {
+  "chapter": "7",
+  "title": "Raksha Bandhan",
+  "maths_in_it": "Multiplication as repeated addition, tables of 2, 3, 4, 5, 10; division as sharing, grouping, repeated subtraction",
+  "app_skill_today": "c3_mult, c3_div"
+ },
+ {
+  "chapter": "8",
+  "title": "Fair Share",
+  "maths_in_it": "Halves and quarters of shapes and collections, on a number line",
+  "app_skill_today": "c3_frac partly"
+ },
+ {
+  "chapter": "9",
+  "title": "House of Hundreds II",
+  "maths_in_it": "Numbers to 1,000",
+  "app_skill_today": "c3_pv"
+ },
+ {
+  "chapter": "10",
+  "title": "Fun at Class Party!",
+  "maths_in_it": "Length: hand spans, then metre and centimetre",
+  "app_skill_today": "New"
+ },
+ {
+  "chapter": "11",
+  "title": "Filling and Lifting",
+  "maths_in_it": "Weight and capacity, litre and millilitre",
+  "app_skill_today": "c3_meas"
+ },
+ {
+  "chapter": "12",
+  "title": "Give and Take",
+  "maths_in_it": "3-digit add and subtract with regrouping, money to Rs 100",
+  "app_skill_today": "c3_addsub, c3_money"
+ },
+ {
+  "chapter": "13",
+  "title": "Time Goes On",
+  "maths_in_it": "Clock, calendar, how long events take",
+  "app_skill_today": "c3_time partly; calendar new"
+ },
+ {
+  "chapter": "14",
+  "title": "The Surajkund Fair",
+  "maths_in_it": "Symmetry, tiling, patterns, money, data",
+  "app_skill_today": "c3_pat, c3_data partly; symmetry, tiling new"
+ }
+]

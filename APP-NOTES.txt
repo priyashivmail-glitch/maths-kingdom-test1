@@ -1,0 +1,67 @@
+(Starter kit note, 19 Dec 2026: the Android app folder, its signing key and the old APK are not in this kit.
+Week 4 of the plan packages the app for Google Play with Bubblewrap and a new key.)
+
+Maths Kingdom (full app with live tutors) - demo build 3.0, 17 December 2026
+
+FOLDERS
+  index.html   The app as published on claude.ai (Maths Kingdom artifact).
+  web/         The same app as an installable web app (PWA): index.html, manifest, service worker, icons.
+               Upload the web/ folder to any HTTPS static host, open it on a phone and choose "Add to Home screen".
+  src/         Source. Run "python3 src/build.py" (or "npm run build") to rebuild index.html and web/index.html.
+
+VERSION 3.0: THE WHOLE BUILD PLAN
+  The app now has a page "What this demo covers" (Who's learning? > What this demo covers) that lists every
+  section of the build plan, where it is in the app, and whether it is working or simulated.
+  Child:   Learn / Practise / Challenge modes, placement test, 4-step hint ladder, "Another way" pictures,
+           column mode, working space, Hindi or English per question, read aloud, 5 mini-games, 6 mental maths
+           tricks, 7 real-world missions, homework helper, Notebook X-ray, week streak with shields, leagues
+           (off by default), teacher homework on the map.
+  Parent:  weekly 3-line report in English or Hindi with Listen and WhatsApp share, fluency, mastery map,
+           school-sync autopilot, extra support check, missions to confirm, grandparent view, reminders,
+           telemetry inspector and export, more controls (play hours, language, photos, leagues, accessibility),
+           syllabus and board overlays, privacy and consent (simulated verification, consent receipts,
+           child safety officer), plans (Free, Plus, Pro; demo switch, no money moves).
+  Teacher: "I'm a teacher" on the first screen: class heatmap, differentiated homework, remedial groups,
+           smartboard, NIPUN/learning outcome report with CSV (sample class of 24 made-up children).
+  Safety desk: AI checks (red-team bench, maths checker, AI stats) and content desk (concept graph,
+           two-reviewer queue, item analytics, problem reports).
+  SIMULATED: payments, phone OTP and DigiLocker, notebook photo reading (uses sample pages), leagues
+           (seeded classmates), teacher class (sample data), telemetry upload (kept on the device), reminders
+           (shown in the app, no push), the LO/NIPUN mapping (indicative).
+  TESTS: "npm test" runs the checks; "python3 src/build.py --test" writes test.html, which exposes internals for the jsdom tests.
+
+WHO USES IT
+  Child:   map, quests, practice, Olympiad prep, video lessons, "My classes" with join button and homework.
+  Parent:  dashboard, find a tutor, 1:1 and small group booking, sessions with notes, homework, board image,
+           chat transcript, rating, report a concern, family and consent settings. Parent PIN protects it.
+  Tutor:   today's schedule, student brief before class (nickname, class, board, weak skills only), class room
+           tools (push problems, hints, worked examples), notes and homework form, availability, profile.
+  Safety desk: tutor vetting checks, flagged chat messages, concerns, recordings.
+
+LIVE CLASS
+  Shared whiteboard, problem cards, answers marked live, chat with a contact-details filter, raise hand,
+  recording notice. Inside claude.ai the class syncs between devices but camera and microphone are not
+  allowed there, so the tutor shows as a drawn tile. In the hosted web app (web/) the camera works, and two
+  tabs on the same computer can join one class with video (peer to peer). Two different devices outside
+  claude.ai need a signalling and video service (see TO GO LIVE). The Android app (../Maths-Kingdom.apk)
+  bundles this same app offline; see ../android-app/README.txt. "Demo tutor" runs a scripted class so one person can try it alone.
+
+DEMO ONLY
+  Tutors, reviews, prices, group classes and recorded lessons are sample data. No payments are taken.
+  Storage is one family per Claude account (claude.ai) or per browser (web/). Video lessons are animated
+  scripts, not real recordings. Demo parent PIN is 1234.
+
+DEFAULTS CHOSEN
+  1:1 classes 30 or 45 minutes (45 min = 1.4x price), groups up to 5 children, join opens 10 minutes before
+  start, recordings kept 30 days, tutors see the child's nickname only, chat blocks phone numbers, emails,
+  links and social handles, parent consent needed before any booking and before recording.
+
+TO GO LIVE
+  - Backend with accounts (parent phone OTP), child profiles under the parent, server-side permissions.
+  - Tutor onboarding: ID and police verification provider, teaching demo, reference checks, contract.
+  - Payments and tutor payouts (for example Razorpay or another UPI-capable gateway), refunds, invoices with GST.
+  - Video provider (for example 100ms, LiveKit or Daily) with TURN servers, multi-party rooms and
+    server-side recording, plus storage with a retention policy.
+  - Real recorded lessons hosted on a video CDN (put URLs in LESSON_SRC in src/lessons.js).
+  - Notifications (class reminders), moderation team for flags and concerns, consent records under
+    India's DPDP Act 2023 (verifiable parental consent for under-18s), privacy policy and terms.

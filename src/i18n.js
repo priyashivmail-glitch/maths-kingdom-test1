@@ -1,0 +1,167 @@
+/* ---------- English and Hindi: the child's screens, problems, hints and Pip; parent report and scripts ---------- */
+let LANG='en';
+const HD={Sunday:'रविवार',Monday:'सोमवार',Tuesday:'मंगलवार',Wednesday:'बुधवार',Thursday:'गुरुवार',Friday:'शुक्रवार',Saturday:'शनिवार'};
+const SKN_HI={c1_count:'20 तक गिनती',c1_compare:'बड़ा और छोटा',c1_add:'20 तक जोड़',c1_sub:'20 तक घटाना',c1_shapes:'हमारे आसपास की आकृतियाँ',c1_pattern:'रंगों के पैटर्न',c1_money:'सिक्के गिनना',c1_numline:'संख्या रेखा पर छलाँग',c1_measure:'लंबा और छोटा',c1_time:'सप्ताह के दिन',
+ c2_pv:'दहाई और इकाई',c2_add:'दो अंकों का जोड़',c2_sub:'दो अंकों का घटाना',c2_mult:'बराबर समूह (2 से 5 और 10 के पहाड़े)',c2_time:'समय देखना (घंटा, आधा घंटा)',c2_money:'रुपयों से खरीदारी',c2_measure:'पैमाने से नापना',c2_shapes:'भुजाएँ और कोने',c2_data:'चित्र-आलेख पढ़ना',c2_pattern:'पैटर्न में छूटी संख्या',
+ c3_pv:'1,000 तक स्थानीय मान',c3_addsub:'तीन अंकों का जोड़ और घटाना',c3_mult:'पहाड़े और 2 अंक × 1 अंक',c3_div:'बराबर बाँटना (भाग)',c3_frac:'आधा, तिहाई और चौथाई',c3_time:'5 मिनट तक समय',c3_data:'दंड आलेख पढ़ना',c3_pat:'संख्या पैटर्न',c3_meas:'वज़न और धारिता',c3_money:'बिल और बचे पैसे',c3_shape:'ठोस आकृतियाँ: फलक, किनारे, कोने',
+ c4_pv:'5 अंकों की संख्याएँ और पूर्णांकन',c4_mult:'2 अंक × 2 अंक',c4_div:'शेष के साथ लंबा भाग',c4_frac:'तुल्य भिन्न',c4_perim:'परिमाप और क्षेत्रफल',c4_conv:'इकाइयाँ बदलना',c4_money:'त्योहार की खरीदारी',c4_time:'बीता समय और समय-सारणी',c4_data:'पैमाने वाले चित्र-आलेख',c4_shape:'सममिति रेखाएँ',
+ c5_large:'लाख और करोड़',c5_factors:'गुणनखंड, गुणज, म.स. और ल.स.',c5_fracadd:'असमान भिन्नों का जोड़',c5_dec:'दशमलव',c5_pct:'प्रतिशत और छूट',c5_vol:'क्षेत्रफल और आयतन',c5_angle:'कोण',c5_data:'आँकड़ों से औसत',c5_time:'24 घंटे की घड़ी',c5_pat:'नियम और अज्ञात संख्याएँ',
+ vm_x11:'11 से गुणा की तरकीब',vm_x5:'5 से गुणा: आधा करके 10 से गुणा',vm_p9:'9 जोड़ना: 10 जोड़ो, 1 घटाओ',vm_dbl:'लगभग दुगुने',vm_sq5:'5 पर खत्म होने वाली संख्याओं के वर्ग',vm_x9:'9 से गुणा: 10 से गुणा करो, एक बार घटाओ',vm_c100:'100 बनाओ'};
+const LAND_HI={'Number Valley':'संख्या घाटी','Operation Hills':'संक्रिया पहाड़ियाँ','Fraction Forest':'भिन्न वन','Shape City':'आकृति नगर','Measure Meadow':'माप मैदान','Money Bazaar':'पैसा बाज़ार','Time Tower':'समय मीनार','Data Docks':'आँकड़ा घाट','Pattern Peaks':'पैटर्न चोटियाँ'};
+const MIS_HI={offbyone:['एक ज़्यादा या एक कम गिनता है','हर चीज़ को एक बार छूकर गिनें और गिनी हुई चीज़ अलग रख दें।','धीरे-धीरे फिर से गिनो। हर चीज़ को बस एक बार छूना।'],
+ compare:['तुलना करते समय छोटी संख्या चुनता है','दस-दस की तीलियों के बंडल से पहले दहाई, फिर इकाई की तुलना करें।','पहले दहाई देखो। किस संख्या में ज़्यादा दहाई हैं?'],
+ bigger_digit:['दहाई से पहले इकाई की तुलना करता है','स्थानीय मान चार्ट पर "पहले दहाई" का अभ्यास करें।','इकाई से ज़्यादा दहाई का अंक मायने रखता है। दहाई देखो!'],
+ op_confuse:['गलत संक्रिया लगाता है','असली चीज़ों से कहानी करके दिखाएँ: ज़्यादा मिला या कम?','कहानी फिर से पढ़ो। आखिर में ज़्यादा हुए या कम?'],
+ shape_props:['वर्ग और आयत में उलझता है','धागे से भुजाएँ नापें: वर्ग की चारों भुजाएँ बराबर होती हैं।','भुजाएँ देखो। क्या चारों एक जैसी लंबी हैं?'],
+ pattern_repeat:['दोहराने वाला हिस्सा भूल जाता है','पैटर्न को ताली बजाकर बोलें, फिर हर दोहराने वाले समूह पर घेरा बनाएँ।','जो हिस्सा दोहराया जा रहा है उसे ढूँढो। पैटर्न ज़ोर से बोलो।'],
+ count_coins:['सिक्कों का मूल्य नहीं, सिक्के गिनता है','सिक्कों को मूल्य से छाँटें और उछल-गिनती करें: 5, 10, 12, 13…','हर सिक्के का एक मूल्य है। सिक्के नहीं, उनके मूल्य जोड़ो।'],
+ facevalue:['अंकित मान और स्थानीय मान में उलझता है','स्थानीय मान चार्ट: दहाई के स्थान का अंक दहाई के बराबर होता है।','अंक किस स्थान पर खड़ा है? स्थान से उसका मान बदलता है।'],
+ place_shift:['गलत स्थान पढ़ता है','संख्या को स्थानीय मान चार्ट में लिखें, हर खाने में एक अंक।','दाएँ से स्थान गिनो: इकाई, दहाई, सैकड़ा…'],
+ carry:['जोड़ में हासिल भूल जाता है','ब्लॉक से जोड़ें: 10 इकाई मिलकर 1 दहाई बनती है।','इकाई का खाना देखो। क्या उससे नई दहाई बनी जिसे आगे ले जाना है?'],
+ borrow:['हर खाने में बड़े अंक से छोटा घटा देता है','घटाने से पहले ब्लॉक से "एक दहाई तोड़ें"।','अगर ऊपर का अंक छोटा है, तो पहले एक दहाई उधार लो।'],
+ mult_add:['गुणा की जगह जोड़ देता है','बराबर समूह बनाकर सब एक साथ गिनें।','ये बराबर समूह हैं। सब समूहों में कुल कितने हैं?'],
+ skip_count:['उछल-गिनती में एक कदम कम या ज़्यादा','संख्या रेखा पर हर छलाँग पर निशान लगाकर उछल-गिनती करें।','छलाँगें फिर से गिनो। कितने समूह हैं?'],
+ clockhands:['घंटे और मिनट की सुई उलट देता है','छोटी सुई घंटा बताती है। कागज़ की घड़ी से अभ्यास करें।','छोटी सुई घंटा है। लंबी सुई मिनट बताती है।'],
+ ruler_zero:['पैमाने को शून्य से शुरू किए बिना पढ़ता है','चीज़ जहाँ से शुरू होती है वहीं से नापें, पैमाने के किनारे से नहीं।','चीज़ कहाँ से शुरू होती है? वहीं से सेंटीमीटर गिनो।'],
+ frac_count:['रंगे हुए की जगह बिना रंगे हिस्से गिनता है','कागज़ की पट्टियाँ मोड़ें और ऊपर लिखे हिस्सों में रंग भरें।','ऊपर की संख्या रंगे हुए हिस्सों को गिनती है।'],
+ frac_partwhole:['हिस्से की तुलना पूरे से नहीं, हिस्से से करता है','नीचे की संख्या सारे बराबर हिस्से मिलाकर होती है।','नीचे की संख्या बताती है कि पूरे में कितने हिस्से हैं।'],
+ frac_equiv:['ऊपर और नीचे एक ही संख्या जोड़ देता है','भिन्न-पट्टियों से गुणा करके तुल्य भिन्न बनाएँ।','भिन्न वही रखने के लिए ऊपर और नीचे एक ही संख्या से गुणा करो।'],
+ fracadd:['भिन्नों के अंश और हर अलग-अलग जोड़ देता है','पिज़्ज़ा के टुकड़े: एक ही आकार के टुकड़े ही जुड़ते हैं।','क्या अलग आकार के टुकड़े जोड़ सकते हो? पहले हर बराबर करो।'],
+ decimal_len:['सोचता है लंबा दशमलव बड़ा होता है','0.5 और 0.25 की तुलना 50 पैसे और 25 पैसे की तरह करें।','रुपयों में सोचो: क्या 0.5 (50 पैसे) 0.25 (25 पैसे) से ज़्यादा है?'],
+ decimal_align:['जोड़ते समय दशमलव बिंदु सीध में नहीं रखता','दशमलव बिंदु एक सीध में रखें और खाली जगह शून्य भरें।','पहले दशमलव बिंदु एक सीध में लगाओ।'],
+ area_perim:['क्षेत्रफल और परिमाप में उलझता है','मेज़ के किनारे चलें (परिमाप), ऊपर किताबें बिछाएँ (क्षेत्रफल)।','परिमाप किनारे के चारों ओर होता है। क्षेत्रफल अंदर भरता है।'],
+ half_perim:['परिमाप में केवल दो भुजाएँ जोड़ता है','उँगली से चारों भुजाओं पर चलें और हर एक जोड़ें।','आयत की चार भुजाएँ होती हैं। क्या सब जोड़ीं?'],
+ unit_conv:['इकाई बदलने में गलत संख्या लगाता है','याद रखें: 1 मी = 100 सेमी, 1 किग्रा = 1000 ग्राम, 1 ली = 1000 मिली।','एक बड़ी इकाई में कितनी छोटी इकाइयाँ होती हैं?'],
+ placeholder:['दहाई से गुणा करते समय शून्य भूल जाता है','दहाई के अंक से गुणा दहाई की तरह करें: पहले 0 लिखें।','दहाई के अंक से गुणा असल में दहाई है। क्या 0 लगाया?'],
+ remainder:['शेष को गलत लेता है','असली चीज़ें बाँटें और देखें कितनी बचीं।','कितने पूरे समूह बने? कितना बचा?'],
+ time_decimal:['समय को साधारण संख्या की तरह घटाता है','घड़ी पर घंटे और मिनट आगे गिनें: 60 मिनट का एक घंटा।','एक घंटे में 60 मिनट होते हैं, 100 नहीं। पहले अगले पूरे घंटे तक गिनो।'],
+ lcm_product:['ल.स. के लिए संख्याओं का गुणा कर देता है','दोनों के गुणज लिखें और पहला साझा गुणज ढूँढें।','दोनों के कुछ गुणज लिखो। दोनों सूचियों में पहले कौन आता है?'],
+ percent:['प्रतिशत को उसी संख्या से भाग समझता है','प्रतिशत यानी "100 में से": 25% मतलब हर 100 में 25।','25% मतलब हर 100 में से 25। यह पूरे का कितना हिस्सा है?'],
+ percent_part:['छूट निकालकर घटाना भूल जाता है','कीमत की पट्टी बनाएँ, छूट काटें और बचा हुआ पढ़ें।','छूट निकल गई। असल में कितना देना है?'],
+ mean_sum:['औसत की जगह कुल योग बताता है','कुल को बराबर बाँटें, जैसे दोस्तों में मिठाई बाँटते हैं।','कुल योग मिल गया। अब उसे सब संख्याओं में बराबर बाँटो।'],
+ data_read:['तुलना की जगह एक ही मान पढ़ता है','दो दंडों के बीच का अंतर गिनकर "कितने ज़्यादा?" पूछें।','सवाल पूछता है कितने ज़्यादा। दो दंडों की तुलना करो।'],
+ angle_type:['न्यून और अधिक कोण में उलझता है','किताब के कोने से तुलना करें: छोटा न्यून, बड़ा अधिक कोण।','समकोण से तुलना करो। यह छोटा है या बड़ा?'],
+ rounding:['गलत दिशा में पूर्णांकन करता है','अगला अंक देखें: 5 या ज़्यादा हो तो ऊपर।','दाईं ओर का अंक देखो। क्या वह 5 या ज़्यादा है?'],
+ day_order:['दिनों का क्रम उलट देता है','हर सुबह कैलेंडर पर उँगली रखकर दिनों के नाम बोलें।','दिन क्रम से बोलो: रविवार, सोमवार, मंगलवार…'],
+ compare_len:['लंबाई नहीं, शुरुआत की जगह की तुलना करता है','पहले दोनों छोर एक सीध में करें, जैसे मेज़ के किनारे पेंसिलें।','हर रिबन के ब्लॉक गिनो।'],
+ scale_ignore:['चित्र गिनता है पर कुंजी अनदेखी करता है','पहले कुंजी पढ़ें: अगर एक चित्र 2 के बराबर है तो 2-2 गिनें।','कुंजी देखो। एक चित्र कितने के बराबर है?'],
+ solid_count:['केवल दिखने वाले फलक गिनता है','असली डिब्बा पकड़ें और हर फलक छुएँ, नीचे और पीछे का भी।','कुछ फलक पीछे और नीचे छिपे हैं। क्या उन्हें गिना?'],
+ symmetry_diag:['हर विकर्ण को सममिति रेखा मानता है','कागज़ का आयत विकर्ण पर मोड़ें: दोनों हिस्से नहीं मिलते।','उस रेखा पर मोड़ने की सोचो। क्या दोनों हिस्से बिल्कुल मिलेंगे?'],
+ time_24:['दोपहर बाद के समय में गलत संख्या जोड़ता है','दोपहर 12 के बाद घंटे में 12 जोड़ें: 3 बजे दोपहर = 15:00।','दोपहर के बाद घंटे में 12 जोड़ो।'],
+ rule_partial:['ऐसा नियम ढूँढता है जो केवल पहली जोड़ी पर ठीक बैठे','नियम इस्तेमाल करने से पहले तालिका की हर जोड़ी पर जाँचें।','क्या तुम्हारा नियम सभी जोड़ियों पर लागू होता है?'],
+ weight_units:['इकाई देखे बिना संख्याओं की तुलना करता है','पहले दोनों को ग्राम में बदलें: 1 किग्रा = 1,000 ग्राम।','क्या दोनों एक ही इकाई में हैं? 1 किग्रा 1,000 ग्राम है।']};
+const ACT_HI={num:'दुकान के पर्चे में कीमतें साथ पढ़ें और पूछें कि कौन सी ज़्यादा है।',ops:'घर लौटते हुए किराने के बिल से सवाल बनाएँ।',frac:'रोटी के बराबर टुकड़े करें और हर हिस्से का नाम बताएँ।',shape:'घर में आकृतियाँ ढूँढें और कोने गिनें।',meas:'मेज़ को पैमाने से, फिर बालिश्त से नापें।',money:'दुकान पर बच्चे को बचे पैसे गिनने दें।',time:'हर खाने से पहले बच्चे से घड़ी पढ़वाएँ।',data:'परिवार के पसंदीदा फलों की गिनती करके दंड बनाएँ।',pat:'साथ में ताली का पैटर्न बजाएँ और आगे बढ़ाएँ।'};
+
+const HI={Map:'नक्शा',Lessons:'पाठ',Games:'खेल',Helper:'मदद',Olympiad:'ओलंपियाड',Classes:'कक्षाएँ',Pip:'पिप',Trophies:'ट्रॉफ़ी',
+ 'Play quest':'खोज खेलो','Quick placement game':'छोटा शुरुआती खेल','quests this week':'इस हफ़्ते की खोजें','streak shields':'स्ट्रीक ढाल','skills mastered':'पक्के कौशल','The kingdom map':'राज्य का नक्शा',
+ 'Not started':'शुरू नहीं','Learning':'सीख रहे हैं','Almost mastered':'लगभग पक्का','Mastered':'पक्का','Needs review':'दोहराना है','stretch':'आगे का','school':'स्कूल',
+ Leave:'छोड़ो','Read aloud':'पढ़कर सुनाओ',Check:'जाँचो',Next:'आगे',Finish:'खत्म','Ask Pip':'पिप से पूछो','No more hints':'और संकेत नहीं',Close:'बंद करो',Send:'भेजो',Speak:'बोलो',
+ "I don't get it":'मुझे समझ नहीं आया','Why?':'क्यों?','Show me another way':'दूसरा तरीका दिखाओ','Your answer':'तुम्हारा उत्तर','Take your time. There is no clock here.':'आराम से सोचो। यहाँ कोई घड़ी नहीं है।',
+ 'Quest complete!':'खोज पूरी!','right':'सही','stars':'सितारे','played':'खेले','Play another quest':'एक और खोज खेलो','Back to the map':'नक्शे पर वापस','Pip is getting sleepy':'पिप को नींद आ रही है','Pip is asleep':'पिप सो रहा है',
+ 'Teach Pip!':'पिप को सिखाओ!','Teach Pip':'पिप को सिखाओ','Puzzle gate':'पहेली द्वार','Puzzle gate! The last one is a little harder.':'पहेली द्वार! आखिरी सवाल थोड़ा कठिन है।','Quick review from another land.':'दूसरे इलाके से छोटा दोहराव।',
+ 'Placement game: there are no wrong answers here, just do your best.':'शुरुआती खेल: यहाँ कोई उत्तर गलत नहीं, बस अपनी पूरी कोशिश करो।','Not quite. Have another look.':'पूरा सही नहीं। एक बार और देखो।',
+ 'Thanks! On to the next one.':'धन्यवाद! अगले सवाल पर चलो।','Saved. On to the next one.':'सहेज लिया। अगले पर चलो।','Trophy wall':'ट्रॉफ़ी दीवार','Mastery badges':'पक्के कौशल के बैज','Effort medals':'मेहनत के पदक',
+ 'Mother tongue':'मातृभाषा','Working space':'कच्चा काम','Clear':'मिटाओ','Column mode':'खाना तरीका','Learn':'सीखो','Practise':'अभ्यास','Challenge':'चुनौती','Watch lesson':'पाठ देखो',
+ 'Mini-games':'छोटे खेल','Real-world missions':'असली दुनिया के मिशन','Homework helper':'गृहकार्य सहायक','Notebook X-ray':'कॉपी एक्स-रे','Mental maths tricks':'मन से गणित की तरकीबें','Play':'खेलो','Try it':'करके देखो',
+ 'Another way':'दूसरा तरीका','My turn':'मेरी बारी','I understand, my turn':'समझ गया, अब मेरी बारी','Next step':'अगला कदम','Worked example':'हल किया हुआ उदाहरण','Your turn: do the last step.':'तुम्हारी बारी: आखिरी कदम तुम करो।',
+ 'Stars come from correct answers, with a bonus for solving without hints. Nothing here costs real money.':'सितारे सही उत्तरों से मिलते हैं, बिना संकेत के हल करने पर बोनस। यहाँ कुछ भी असली पैसे से नहीं मिलता।',
+ 'Pip grows as you master skills, not by playing longer.':'पिप कौशल पक्का करने से बढ़ता है, ज़्यादा देर खेलने से नहीं।','Take off extras':'सजावट उतारो','Free':'मुफ़्त','Wearing':'पहना है','Tap to use':'पहनने के लिए दबाओ',
+ 'My league':'मेरी लीग','Learning weeks':'सीखने के हफ़्ते','Choose an answer':'उत्तर चुनो','Mastery points':'महारत अंक','Done':'हो गया','Start':'शुरू करो','Back':'वापस','Score':'अंक',
+ 'Number-line archery':'संख्या रेखा तीरंदाज़ी','Fraction pizza shop':'भिन्न पिज़्ज़ा दुकान','Place-value bank':'स्थानीय मान बैंक','Shape builder':'आकृति बनाओ','Bazaar money game':'बाज़ार पैसा खेल',
+ Red:'लाल',Blue:'नीला',Yellow:'पीला',Green:'हरा',Circle:'वृत्त',Triangle:'त्रिभुज',Square:'वर्ग',Rectangle:'आयत',Oval:'अंडाकार',Acute:'न्यून',Right:'समकोण',Obtuse:'अधिक',Straight:'सरल',
+ 'Add the ones first.':'पहले इकाई जोड़ो।','Start with the ones column.':'इकाई के खाने से शुरू करो।','Line up hundreds, tens and ones.':'सैकड़ा, दहाई और इकाई एक सीध में लिखो।','Think of equal groups.':'बराबर समूहों के बारे में सोचो।',
+ 'These are equal groups.':'ये बराबर समूह हैं।','Equal groups: multiply.':'बराबर समूह: गुणा करो।','Look at the tens digit first.':'पहले दहाई का अंक देखो।','The number with more tens is bigger.':'जिसमें ज़्यादा दहाई, वह बड़ी।',
+ 'Touch each mango once as you count.':'गिनते समय हर आम को एक बार छुओ।','Count a full row of 5 first, then keep counting.':'पहले 5 की पूरी पंक्ति गिनो, फिर आगे गिनते रहो।','Each full row has 5. Count on from there.':'हर पूरी पंक्ति में 5 हैं। वहाँ से आगे गिनो।',
+ 'Do we end up with more or fewer kites?':'आखिर में पतंगें ज़्यादा हुईं या कम?','Look at the sides. Are they straight or curved?':'भुजाएँ देखो। सीधी हैं या मुड़ी हुई?','Count the sides.':'भुजाएँ गिनो।','Say the colours out loud.':'रंग ज़ोर से बोलो।','Find the part that repeats.':'दोहराने वाला हिस्सा ढूँढो।',
+ 'Look at the number on each coin.':'हर सिक्के पर लिखी संख्या देखो।','Start with the biggest coin.':'सबसे बड़े सिक्के से शुरू करो।','Count ALL the equal parts first.':'पहले सारे बराबर हिस्से गिनो।','The short hand shows the hour.':'छोटी सुई घंटा बताती है।',
+ 'Short hand for hours, long hand for minutes.':'छोटी सुई घंटे, लंबी सुई मिनट।','Each number on the clock is 5 minutes for the long hand.':'लंबी सुई के लिए घड़ी का हर अंक 5 मिनट है।','How does each number change?':'हर संख्या कैसे बदलती है?','Find the jump from one number to the next.':'एक संख्या से अगली तक की छलाँग ढूँढो।',
+ 'Say the days in order.':'दिन क्रम से बोलो।','Do not count today.':'आज को मत गिनो।','Touch each block once.':'हर ब्लॉक को एक बार छुओ।','Read the key first.':'पहले कुंजी पढ़ो।','Look at where each ribbon ends.':'देखो हर रिबन कहाँ खत्म होता है।','More blocks means longer.':'ज़्यादा ब्लॉक मतलब ज़्यादा लंबा।',
+ 'Do not count the number you start on.':'जहाँ से शुरू करते हो उस संख्या को मत गिनो।','Count each jump: one, two…':'हर छलाँग गिनो: एक, दो…','We buy both, so we put the prices together.':'हम दोनों खरीदते हैं, इसलिए कीमतें जोड़ते हैं।','Change is what comes back to you.':'बचे पैसे वे हैं जो तुम्हें वापस मिलते हैं।',
+ 'Share them out one by one in your head.':'मन में एक-एक करके बाँटो।','Find both bars.':'दोनों दंड ढूँढो।','Read the number at the top of the bar.':'दंड के ऊपर की संख्या पढ़ो।','A week has 7 days.':'एक हफ़्ते में 7 दिन होते हैं।','Work backwards from the answer.':'उत्तर से उल्टा चलो।',
+ 'First find the total cost.':'पहले कुल कीमत निकालो।','Add the prices one by one.':'कीमतें एक-एक करके जोड़ो।','Percent means "out of 100".':'प्रतिशत मतलब "100 में से"।','Line up the decimal points.':'दशमलव बिंदु एक सीध में लगाओ।','Area is the space inside.':'क्षेत्रफल अंदर की जगह है।',
+ 'Perimeter is the distance all the way around.':'परिमाप चारों ओर की पूरी दूरी है।','Split the digits.':'अंक अलग करो।','Halve the number.':'संख्या आधी करो।','Add 10 first.':'पहले 10 जोड़ो।','Now take away 1.':'अब 1 घटाओ।','Multiply by 10 first.':'पहले 10 से गुणा करो।',
+ 'Let\'s keep our minds on this problem! What do you notice in the question?':'चलो इसी सवाल पर ध्यान दें! सवाल में तुम्हें क्या दिखता है?','Thinking…':'सोच रहा हूँ…','Pip is listening…':'पिप सुन रहा है…',
+ 'Good question! ':'अच्छा सवाल! ','Weekly target reached! +1 streak shield and 10 bonus stars.':'हफ़्ते का लक्ष्य पूरा! +1 स्ट्रीक ढाल और 10 बोनस सितारे।','You played your time for today. Come back tomorrow for more quests!':'आज का समय पूरा हुआ। कल और खोजों के लिए आना!'};
+const HIP=[
+ [/^How many mangoes are there\?$/,()=>'कितने आम हैं?'],[/^How many rupees are there in all\?$/,()=>'कुल कितने रुपये हैं?'],[/^How long is the pencil in centimetres\?$/,()=>'पेंसिल कितने सेंटीमीटर लंबी है?'],
+ [/^What fraction of the pizza is shaded\?$/,()=>'पिज़्ज़ा का कितना भाग रंगा है?'],[/^What is the name of this shape\?$/,()=>'इस आकृति का नाम क्या है?'],[/^What kind of angle is this\?$/,()=>'यह किस तरह का कोण है?'],
+ [/^What number do these blocks show\?$/,()=>'ये ब्लॉक कौन सी संख्या दिखाते हैं?'],[/^What time does the clock show\?$/,()=>'घड़ी में क्या समय है?'],[/^Which colour comes next\?$/,()=>'अगला रंग कौन सा आएगा?'],[/^Which ribbon is longer\?$/,()=>'कौन सा रिबन ज़्यादा लंबा है?'],
+ [/^How many lakhs make one crore\?$/,()=>'एक करोड़ में कितने लाख होते हैं?'],[/^How many thousands make one lakh\?$/,()=>'एक लाख में कितने हज़ार होते हैं?'],
+ [/^(.+) = \?$/,(e)=>`${e} = ?`],[/^(.+) \+ \? = 100$/,a=>`${a} + ? = 100`],
+ [/^(\d+) bangles are shared equally among (\d+) friends\. How many does each friend get\?$/,(a,b)=>`${a} चूड़ियाँ ${b} दोस्तों में बराबर बाँटी जाती हैं। हर दोस्त को कितनी मिलेंगी?`],
+ [/^(\d+) sweets are packed in boxes of (\d+)\. How many sweets are left over\?$/,(a,b)=>`${a} मिठाइयाँ ${b}-${b} के डिब्बों में भरी जाती हैं। कितनी मिठाइयाँ बचेंगी?`],
+ [/^(\d+) ÷ (\d+) = \? \(give the quotient(, ignore the remainder)?\)$/,(a,b,r)=>`${a} ÷ ${b} = ? (भागफल लिखो${r?', शेष छोड़ दो':''})`],[/^(.+) = \? \(write it like 5\/6\)$/,e=>`${e} = ? (5/6 की तरह लिखो)`],
+ [/^(.+) measures ([\d.]+) (\w+)\. How many (\w+) is that\?$/,(x,n,u,v)=>`${HX(x)} ${n} ${UN(u)} है। यह कितने ${UN(v)} हुआ?`],
+ [/^(\w+) had (\d+) kites\. (\d+) flew away\. How many are left\?$/,(w,a,b)=>`${w} के पास ${a} पतंगें थीं। ${b} उड़ गईं। कितनी बचीं?`],
+ [/^(\w+) has (\d+) laddoos and gets (\d+) more\. How many laddoos now\?$/,(w,a,b)=>`${w} के पास ${a} लड्डू हैं और ${b} और मिलते हैं। अब कितने लड्डू हैं?`],
+ [/^\? \+ (\d+) = (\d+)\. What is the missing number\?$/,(b,c)=>`? + ${b} = ${c}। छूटी हुई संख्या क्या है?`],[/^A box holds (\d+) pencils\. How many pencils in (\d+) boxes\?$/,(a,b)=>`एक डिब्बे में ${a} पेंसिलें हैं। ${b} डिब्बों में कितनी पेंसिलें?`],
+ [/^A box is (\d+) cm long, (\d+) cm wide and (\d+) cm high\. What is its volume in cubic cm\?$/,(a,b,c)=>`एक डिब्बा ${a} सेमी लंबा, ${b} सेमी चौड़ा और ${c} सेमी ऊँचा है। इसका आयतन कितने घन सेमी है?`],
+ [/^A bucket holds (\d+) litres\. How many (\d+) mL mugs fill it\?$/,(l,m)=>`एक बाल्टी में ${l} लीटर आता है। ${m} मिली के कितने मग से वह भरेगी?`],
+ [/^A garden is (\d+) m long and (\d+) m wide\. What is its area in square metres\?$/,(a,b)=>`एक बगीचा ${a} मी लंबा और ${b} मी चौड़ा है। उसका क्षेत्रफल कितने वर्ग मीटर है?`],
+ [/^A machine changes numbers: (.+)\. What does (\d+) become\?$/,(l,q)=>`एक मशीन संख्याएँ बदलती है: ${l}। ${q} क्या बनेगा?`],[/^A metro ticket costs ₹(\d+)\. How much for (\d+) tickets\?$/,(p,n)=>`मेट्रो का एक टिकट ₹${p} का है। ${n} टिकट कितने के होंगे?`],
+ [/^A packet of crayons costs ₹(\d+)\. Tara buys (\d+) packets and pays ₹(\d+)\. How much change\?$/,(p,n,x)=>`क्रेयॉन का एक पैकेट ₹${p} का है। तारा ${n} पैकेट खरीदती है और ₹${x} देती है। कितने पैसे वापस मिलेंगे?`],
+ [/^A pencil costs ₹(\d+) and a notebook costs ₹(\d+)\. How much for both\?$/,(a,b)=>`एक पेंसिल ₹${a} की और एक कॉपी ₹${b} की है। दोनों कितने की?`],
+ [/^A school bag costs ₹(\d+)\. There is (\d+)% off\. What do you pay\?$/,(a,b)=>`एक स्कूल बैग ₹${a} का है। उस पर ${b}% छूट है। तुम्हें कितना देना होगा?`],
+ [/^A train leaves at ([\d:]+) and reaches at ([\d:]+)\. How many minutes is the journey\?$/,(a,b)=>`एक रेलगाड़ी ${a} पर चलती है और ${b} पर पहुँचती है। सफ़र कितने मिनट का है?`],
+ [/^A train leaves at ([\d:]+)\. What time is that on a 12-hour clock\?$/,a=>`एक रेलगाड़ी ${a} पर चलती है। 12 घंटे की घड़ी में यह कितने बजे हुआ?`],
+ [/^Fill in the missing number: (.+)$/,s=>`छूटी संख्या भरो: ${s}`],[/^Fill the box: (.+)$/,s=>`खाना भरो: ${s}`],[/^Find the missing number: (.+)$/,s=>`छूटी संख्या ढूँढो: ${s}`],[/^Find the next number: (.+)$/,s=>`अगली संख्या ढूँढो: ${s}`],
+ [/^For Diwali, Meera buys (.+)\. What is the total\?$/,l=>`दिवाली के लिए मीरा ${LIST(l)} खरीदती है। कुल कितना हुआ?`],[/^Meera buys (.+)\. She pays with a ₹500 note\. How much change does she get\?$/,l=>`मीरा ${LIST(l)} खरीदती है। वह ₹500 का नोट देती है। उसे कितने पैसे वापस मिलेंगे?`],
+ [/^How many (faces|edges|corners) does a (.+) have\?$/,(w,t)=>`${HX(t)} के कितने ${HX(w)} होते हैं?`],[/^How many (sides|corners) does this shape have\?$/,w=>`इस आकृति की कितनी ${HX(w)} हैं?`],
+ [/^How many blocks long is the (red|blue) ribbon\?$/,c=>`${c==='red'?'लाल':'नीला'} रिबन कितने ब्लॉक लंबा है?`],[/^How many children chose (\w+)\?$/,f=>`कितने बच्चों ने ${HX(f)} चुना?`],[/^How many corners does a (\w+) have\?$/,t=>`${HX(t)} के कितने कोने होते हैं?`],
+ [/^How many kites did (\w+) fly\?$/,w=>`${w} ने कितनी पतंगें उड़ाईं?`],[/^How many lines of symmetry does this (.+) have\?$/,t=>`इस ${HX(t)} में कितनी सममिति रेखाएँ हैं?`],
+ [/^How many more (\w+) than (\w+) passed\?$/,(a,b)=>`${HX(b)} से कितनी ज़्यादा ${HX(a)} गुज़रीं?`],[/^How many more children chose (\w+) than (\w+)\?$/,(a,b)=>`${HX(b)} से कितने ज़्यादा बच्चों ने ${HX(a)} चुना?`],
+ [/^How many small squares are in a (\d+) × (\d+) grid made of unit squares\?$/,(a,b)=>`${a} × ${b} के जाल में कितने छोटे वर्ग हैं?`],[/^How many tens are in (\d+)\?$/,n=>`${n} में कितनी दहाई हैं?`],
+ [/^If (\d+) May is a (\w+), what day is (\d+) May\?$/,(a,d,b)=>`अगर ${a} मई को ${HD[d]||d} है, तो ${b} मई को कौन सा दिन होगा?`],[/^Kabir read these many pages each day\. What is the average pages per day\?$/,()=>'कबीर ने हर दिन इतने पन्ने पढ़े। रोज़ औसतन कितने पन्ने हुए?'],
+ [/^Mummy buys (\d+) kg potatoes and (\d+) kg onions\. How many kg is that in all\?$/,(a,b)=>`मम्मी ${a} किग्रा आलू और ${b} किग्रा प्याज़ खरीदती हैं। कुल कितने किग्रा हुए?`],
+ [/^Riya and Dev share (\d+) marbles in the ratio (\d+) : (\d+)\. How many does Riya get\?$/,(t,a,b)=>`रिया और देव ${t} कंचे ${a} : ${b} के अनुपात में बाँटते हैं। रिया को कितने मिलेंगे?`],
+ [/^Riya buys (\d+) notebooks at ₹(\d+) each and pays ₹(\d+)\. How much change does she get\?$/,(n,p,x)=>`रिया ₹${p} वाली ${n} कॉपियाँ खरीदती है और ₹${x} देती है। उसे कितने पैसे वापस मिलेंगे?`],
+ [/^Round ([\d,]+) to the nearest (hundred|thousand)\.$/,(n,w)=>`${n} को निकटतम ${w==='hundred'?'सैकड़े':'हज़ार'} में पूर्णांकित करो।`],[/^Start at (\d+)\. Jump (\d+) steps forward\. Where do you land\?$/,(a,b)=>`${a} से शुरू करो। ${b} छलाँग आगे लगाओ। कहाँ पहुँचे?`],
+ [/^The pictograph shows vehicles passing a school\. How many (\w+) passed\?$/,v=>`चित्र-आलेख में स्कूल के पास से गुज़रती गाड़ियाँ हैं। कितनी ${HX(v)} गुज़रीं?`],[/^There are (\d+) rows with (\d+) chairs in each row\. How many chairs\?$/,(k,t)=>`${k} पंक्तियाँ हैं और हर पंक्ति में ${t} कुर्सियाँ। कुल कितनी कुर्सियाँ?`],
+ [/^Today is (\w+)\. What day will it be in (\d+) days\?$/,(d,k)=>`आज ${HD[d]||d} है। ${k} दिन बाद कौन सा दिन होगा?`],[/^What comes next\? (.+)$/,s=>`आगे क्या आएगा? ${s}`],[/^What is (\d+)% of (\d+)\?$/,(p,n)=>`${n} का ${p}% कितना है?`],
+ [/^What is the (HCF|LCM) of (\d+) and (\d+)\?$/,(w,a,b)=>`${a} और ${b} का ${w==='HCF'?'म.स.':'ल.स.'} क्या है?`],[/^What is the angle between the clock hands at (\d+):00 \(in degrees\)\?$/,h=>`${h} बजे घड़ी की सुइयों के बीच कितने डिग्री का कोण है?`],
+ [/^What is the area of this rectangle \(in square cm\)\?$/,()=>'इस आयत का क्षेत्रफल कितने वर्ग सेमी है?'],[/^What is the perimeter of this rectangle \(in cm\)\?$/,()=>'इस आयत का परिमाप कितने सेमी है?'],
+ [/^What is the place value of (\d) in ([\d,]+)\?$/,(d,n)=>`${n} में ${d} का स्थानीय मान क्या है?`],[/^What is the value of (\d) in (\d+)\?$/,(d,n)=>`${n} में ${d} का मान क्या है?`],
+ [/^What is the smallest (\d)-digit number you can make using each of (.+) once\?$/,(k,l)=>`${l} में से हर अंक एक बार लेकर सबसे छोटी ${k}-अंकीय संख्या कौन सी बनेगी?`],
+ [/^Which day comes after (\w+)\?$/,d=>`${HD[d]||d} के बाद कौन सा दिन आता है?`],[/^Which is greater: (.+) or (.+)\?$/,(a,b)=>`कौन बड़ा है: ${a} या ${b}?`],[/^Which number is bigger: (\d+) or (\d+)\?$/,(a,b)=>`कौन सी संख्या बड़ी है: ${a} या ${b}?`],
+ [/^Which is heavier: (\d+) g of dal or 1 kg of rice\?$/,g=>`कौन ज़्यादा भारी है: ${g} ग्राम दाल या 1 किग्रा चावल?`],[/^(\d+) g of dal$/,g=>`${g} ग्राम दाल`],[/^1 kg of rice$/,()=>'1 किग्रा चावल'],
+ [/^Which letter comes next\? (.+)$/,s=>`अगला अक्षर कौन सा है? ${s}`],[/^Which number is the odd one out\? (.+)$/,s=>`कौन सी संख्या बाकी से अलग है? ${s}`],[/^Which of these is a factor of (\d+)\?$/,n=>`इनमें से कौन ${n} का गुणनखंड है?`],
+ [/^Write ([\d:]+) (am|pm) in 24-hour time\.$/,(t,a)=>`${t} ${a==='pm'?'दोपहर बाद':'सुबह'} को 24 घंटे के समय में लिखो।`],[/^You pay ₹50 for a toy that costs ₹(\d+)\. How much change do you get\?$/,p=>`₹${p} का खिलौना लेने के लिए तुम ₹50 देते हो। कितने पैसे वापस मिलेंगे?`],
+ [/^(\d+):(\d\d) pm$/,(h,m)=>`${h}:${m} दोपहर बाद`],[/^(\d+):(\d\d) am$/,(h,m)=>`${h}:${m} सुबह`],
+ // hints, Pip and screen text with numbers
+ [/^Hint (\d) of (\d)$/,(a,b)=>`संकेत ${a} / ${b}`],[/^\(hint (\d)\) (.+)$/,(a,t)=>`(संकेत ${a}) ${tr(t)}`],[/^Today's quest: (.+)$/,s=>`आज की खोज: ${tr(s)}`],[/^(\d+) of (\d+)$/,(a,b)=>`${a} / ${b}`],[/^(\d+) of (\d+) lit up$/,(a,b)=>`${b} में से ${a} रोशन`],
+ [/^Ready for today's quest, (.+)\?$/,n=>`${n}, आज की खोज के लिए तैयार?`],[/^Hi (.+)! I'm Pip\. Let's explore the kingdom together\.$/,n=>`नमस्ते ${n}! मैं पिप हूँ। चलो साथ में राज्य घूमें।`],[/^Class (\d)$/,c=>`कक्षा ${c}`],
+ [/^(Yes!|Brilliant!|You got it!|Super!) \+(\d+) stars\. (.*)$/,(a,n,w)=>`${({'Yes!':'हाँ!','Brilliant!':'शानदार!','You got it!':'सही पकड़ा!','Super!':'बहुत बढ़िया!'})[a]} +${n} सितारे। ${tr(w)}`],
+ [/^Good try\. Here is how it works: (.*)$/,w=>`अच्छी कोशिश। ऐसे होता है: ${tr(w)}`],[/^(.+) Try once more!$/,t=>`${tr(t)} एक बार और कोशिश करो!`],[/^Warming up with a helper skill first: (.+)\.$/,s=>`पहले एक मददगार कौशल से शुरुआत: ${tr(s)}।`],
+ [/^Pip is warming up with a helper skill first: (.+)\.$/,s=>`पिप पहले एक मददगार कौशल से शुरुआत कर रहा है: ${tr(s)}।`],[/^Put your finger on (\d+)\.$/,a=>`अपनी उँगली ${a} पर रखो।`],[/^Start at (\d+) in your head\.$/,a=>`मन में ${a} से शुरू करो।`],
+ [/^Count on (\d+) more: (.+)$/,(b,s)=>`${b} और आगे गिनो: ${s}`],[/^(\d+) and (\d+) more makes how many\?$/,(a,b)=>`${a} और ${b} मिलकर कितने हुए?`],[/^Start at (\d+) and count back (\d+)\.$/,(a,b)=>`${a} से शुरू करके ${b} पीछे गिनो।`],
+ [/^Skip-count by (\d+): (.+)$/,(a,s)=>`${a}-${a} करके गिनो: ${s}`],[/^(\d+) groups of (\d+) is (.+)\.$/,(a,b,c)=>`${b} के ${a} समूह यानी ${c}।`],[/^It goes up by (\d+) each time\.$/,k=>`हर बार ${k} बढ़ता है।`],
+ [/^There are (\d+) mangoes\.$/,n=>`${n} आम हैं।`],[/^There are (\d+) parts in the whole\.$/,n=>`पूरे में ${n} हिस्से हैं।`],[/^How many of the (\d+) parts are shaded\?$/,n=>`${n} में से कितने हिस्से रंगे हैं?`],[/^(\d+) out of (\d+) parts are shaded: (.+)\.$/,(k,n,f)=>`${n} में से ${k} हिस्से रंगे हैं: ${f}।`],
+ [/^The tens digit of (\d+) is on the left\.$/,n=>`${n} में दहाई का अंक बाईं ओर है।`],[/^Find the row for (\w+)\.$/,w=>`${w} की पंक्ति ढूँढो।`],[/^Find the bar for (\w+)\.$/,w=>`${HX(w)} का दंड ढूँढो।`],
+ [/^It is (\d+):(\d\d)\.$/,(h,m)=>`${h}:${m} बजे हैं।`],[/^It is a (\w+)\.$/,t=>`यह ${HX(t)} है।`],[/^After (\w+) comes (\w+)\.$/,(a,b)=>`${HD[a]||a} के बाद ${HD[b]||b} आता है।`],[/^Start at (\w+) and count on (\d+)\.$/,(d,k)=>`${HD[d]||d} से शुरू करके ${k} आगे गिनो।`],
+ [/^This shape has (\d+) (sides|corners)\.$/,(n,w)=>`इस आकृति की ${n} ${HX(w)} हैं।`],[/^It is (\d+) blocks long\.$/,n=>`यह ${n} ब्लॉक लंबा है।`],[/^The (red|blue) ribbon is longer\.$/,c=>`${c==='red'?'लाल':'नीला'} रिबन ज़्यादा लंबा है।`],
+ [/^(\d+) is bigger than (\d+)\.$/,(a,b)=>`${a}, ${b} से बड़ा है।`],[/^(.+) and (\d+) jumps forward is (\d+)\.$/,(a,b,c)=>`${a} से ${b} छलाँग आगे ${c} है।`],
+ [/^Trick: (.+)$/,t=>`तरकीब: ${t}`]];
+const UNH={m:'मीटर',cm:'सेंटीमीटर',kg:'किलोग्राम',g:'ग्राम',L:'लीटर',mL:'मिलीलीटर',km:'किलोमीटर'};const UN=u=>UNH[u]||u;
+const HXW={'A ribbon':'एक रिबन','A bag of rice':'चावल का एक थैला','A bottle of juice':'जूस की एक बोतल','A walk to the market':'बाज़ार तक की सैर',faces:'फलक',edges:'किनारे',corners:'कोने',sides:'भुजाएँ',cube:'घन',cuboid:'घनाभ','square pyramid':'वर्ग पिरामिड','triangular pyramid':'त्रिकोणीय पिरामिड',
+ square:'वर्ग',rectangle:'आयत',triangle:'त्रिभुज',circle:'वृत्त',oval:'अंडाकार','equilateral triangle':'समबाहु त्रिभुज','letter A':'अक्षर A','letter H':'अक्षर H','letter F':'अक्षर F','regular hexagon':'समषट्भुज',
+ Mango:'आम',Banana:'केला',Apple:'सेब',Guava:'अमरूद',cars:'कारें',buses:'बसें',bikes:'बाइक',autos:'ऑटो',diyas:'दीये','rangoli colours':'रंगोली के रंग',sweets:'मिठाई','a kite':'एक पतंग',flowers:'फूल'};
+const HX=w=>HXW[w]||HXW[String(w).toLowerCase()]||w;
+const LIST=l=>l.split(', ').map(x=>{const m=/^(.+) for ₹(\d+)$/.exec(x);return m?`${HX(m[1])} ₹${m[2]} में`:x}).join(', ');
+function tr(s){if(LANG!=='hi'||s==null)return s;s=String(s);const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s);const core=m[2];if(!core)return s;let o=HI[core];
+  if(o===undefined){const sk=Object.entries(SKM).find(([id,x])=>x.n===core);if(sk&&SKN_HI[sk[0]])o=SKN_HI[sk[0]]}
+  if(o===undefined){const v=VM.find(x=>x.n===core);if(v)o=SKN_HI[v.id]}
+  if(o===undefined&&LAND_HI[core])o=LAND_HI[core];
+  if(o===undefined){for(const t of Object.keys(MIS)){if(MIS[t].nudge===core&&MIS_HI[t]){o=MIS_HI[t][2];break}if(MIS[t].n===core&&MIS_HI[t]){o=MIS_HI[t][0];break}}}
+  if(o===undefined)for(const[re,f]of HIP){const r=re.exec(core);if(r){o=f(...r.slice(1));break}}
+  return o===undefined?s:m[1]+o+m[3]}
+function translateDOM(root){if(LANG!=='hi'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)||n.parentNode.closest('[data-notr]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const list=[];while(w.nextNode())list.push(w.currentNode);for(const n of list){if(!n.nodeValue.trim())continue;const t=tr(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}
+  root.querySelectorAll('[placeholder],[aria-label]').forEach(el=>{for(const a of ['placeholder','aria-label']){const v=el.getAttribute(a);if(v){const t=tr(v);if(t!==v)el.setAttribute(a,t)}}})}
+function kidLang(){return ROLE==='kid'&&S.profile?(S.set.lang||'en'):'en'}
+// parent weekly report and home script in Hindi
+function reportHI(I){const name=S.profile.name;const wk=S.at.filter(a=>Date.now()-a.t<7*86400000);if(!wk.length)return [];const worry=I.stuck[0];const ok=wk.filter(a=>a.ok).length;
+  const mw=Object.entries(S.badges).filter(([id,t])=>Date.now()-t<7*86400000).map(([id])=>SKN_HI[id]||SKM[id].n);
+  return [`इस हफ़्ते ${name} ने ${wk.length} सवाल हल किए (${Math.round(ok/wk.length*100)}% सही)${mw.length?' और '+mw.join(', ')+' पक्का किया':''}।`,
+   worry?`एक चिंता: ${SKN_HI[worry.s.id]||worry.s.n}${worry.mis&&MIS_HI[worry.mis]?`। ${name} अक्सर ${MIS_HI[worry.mis][0]}`:''}।`:`इस हफ़्ते कोई चिंता नहीं। ${name} अच्छा कर रहा है।`,
+   `5 मिनट की घरेलू गतिविधि: ${worry&&worry.mis&&MIS_HI[worry.mis]?MIS_HI[worry.mis][1]:ACT_HI[(worry||I.stats[0]).s.st]}`]}
+function scriptHI(s,mis){return `1. कुछ असली चीज़ें लेकर साथ बैठें: सिक्के, रोटी या पेंसिलें।\n2. आज का विषय: ${SKN_HI[s.id]||s.n}। पहले बच्चे से पूछें कि वह क्या जानता है।\n3. एक आसान उदाहरण साथ में हल करें, हर कदम ज़ोर से बोलें।\n4. ${mis&&MIS_HI[mis]?MIS_HI[mis][1]:ACT_HI[s.st]}\n5. आखिरी कदम बच्चे को खुद करने दें और ज़ोर से बोलने दें।\nअंत में पूछें: "तुम यह पिप को कैसे समझाओगे?"`}
