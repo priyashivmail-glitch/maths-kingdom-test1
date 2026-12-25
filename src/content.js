@@ -63,11 +63,17 @@ const MIS={
 
 /* ---------- visuals (SVG) ---------- */
 const svg=(w,h,inner,lab)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(lab||'picture')}" class="vis">${inner}</svg>`;
-function visDots(n,col,n2,col2){let s='',i=0;const tot=n+(n2||0),per=5,rows=Math.ceil(tot/per)+(n2?1:0);
-  const put=(k,c,r0)=>{for(let j=0;j<k;j++){const r=r0+Math.floor(j/per),x=22+(j%per)*40,y=22+r*40;
-    s+=`<circle cx="${x}" cy="${y}" r="15" fill="${c}"/><path d="M${x} ${y-15} q5 -9 11 -6" stroke="#3a7d2b" stroke-width="4" fill="none" stroke-linecap="round"/>`}};
+// one laddoo in a paper cup, drawn around (x, y); cup is the cup's colour. No gradients: the live class safety filter removes them.
+const CUPS=['#13a39a','#d9467f'];
+function laddoo(x,y,cup){return `<g class="laddoo"><circle cx="${x}" cy="${y}" r="15" fill="#d97a0b"/><circle cx="${x-1}" cy="${y-1.5}" r="13" fill="#f9a825"/>`
+  +[[-7,-4,'#ffd54f'],[-1,-9,'#e65100'],[5,-6,'#ffd54f'],[9,0,'#e65100'],[1,-2,'#ffe082'],[-9,2,'#e65100'],[-4,3,'#ffd54f'],[5,3,'#ffd54f']].map(([p,q,c])=>`<circle cx="${x+p}" cy="${y+q}" r="2.2" fill="${c}"/>`).join('')
+  +`<path d="M${x-3} ${y-13} q4 -5 8 0 q-4 3 -8 0" fill="#7cb342"/><path d="M${x-16} ${y+5} l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l-5 12 q-11 4 -22 0 z" fill="${cup}"/></g>`}
+// one group = mangoes to count; two groups = laddoos (the colours are then the paper cups), used by the laddoo sums in Operation Hills
+function visDots(n,col,n2,col2){let s='',i=0;const tot=n+(n2||0),per=5,st=n2?44:40,rows=Math.ceil(tot/per)+(n2?1:0);
+  const put=(k,c,r0)=>{for(let j=0;j<k;j++){const r=r0+Math.floor(j/per),x=22+(j%per)*40,y=22+r*st;
+    s+=n2?laddoo(x,y,c):`<circle cx="${x}" cy="${y}" r="15" fill="${c}"/><path d="M${x} ${y-15} q5 -9 11 -6" stroke="#3a7d2b" stroke-width="4" fill="none" stroke-linecap="round"/>`}};
   put(n,col||'#f4a62a',0);let r1=Math.ceil(n/per);if(n2)put(n2,col2||'#e0532b',r1+0.15);
-  return svg(210,22+(Math.ceil(n/per)+(n2?Math.ceil(n2/per)+0.2:0))*40,s,tot+' fruits')}
+  return svg(210,22+(Math.ceil(n/per)+(n2?Math.ceil(n2/per)+0.2:0))*st,s,n2?`${n} laddoos and ${n2} more`:tot+' fruits')}
 function visBlocks(h,t,o){let s='',x=6;for(let i=0;i<h;i++){s+=`<rect x="${x}" y="6" width="60" height="60" rx="3" fill="#7c58e8"/>`;for(let k=1;k<10;k++)s+=`<line x1="${x+k*6}" y1="6" x2="${x+k*6}" y2="66" stroke="#fff" stroke-opacity=".35"/>`;x+=66}
   for(let i=0;i<t;i++){s+=`<rect x="${x}" y="6" width="9" height="60" rx="2" fill="#13a39a"/>`;x+=13}
   x+=6;for(let i=0;i<o;i++){s+=`<rect x="${x+(i%3)*12}" y="${48-Math.floor(i/3)*12}" width="9" height="9" rx="2" fill="#ef7d1a"/>`}
@@ -119,7 +125,7 @@ const SK=[
   do{a=R(1,mx);b=R(1,mx)}while(a===b||(d==3&&Math.floor(a/10)===Math.floor(b/10)));const big=Math.max(a,b),sm=Math.min(a,b);
   return mk(`Which number is bigger: ${a} or ${b}?`,big,{[sm]:(sm%10>big%10?'bigger_digit':'compare')},['Look at the tens digit first.','The number with more tens is bigger.',`Compare ${Math.floor(a/10)} tens and ${Math.floor(b/10)} tens.`],`${big} is bigger than ${sm}.`,{fixed:[String(a),String(b)]})}},
 {id:'c1_add',cls:1,st:'ops',n:'Adding within 20',pre:['c1_count'],exp:15,topic:'Addition',gen(d){const s=d==1?10:d==2?15:20;const a=R(1,s-2),b=R(1,s-a),c=a+b,who=nm();
-  const p=mk(`${who} has ${a} laddoos and gets ${b} more. How many laddoos now?`,c,{[c-1]:'offbyone',[c+1]:'offbyone'},[`Start at ${a} in your head.`,`Count on ${b} more: ${a+1}, ${a+2}…`,`${a} and ${b} more makes how many?`],`${a} + ${b} = ${c}`);if(a>b)p.mis[a-b]='op_confuse';if(c<=15)p.vis=visDots(a,'#f4a62a',b,'#e0532b');return p}},
+  const p=mk(`${who} has ${a} laddoos and gets ${b} more. How many laddoos now?`,c,{[c-1]:'offbyone',[c+1]:'offbyone'},[`Start at ${a} in your head.`,`Count on ${b} more: ${a+1}, ${a+2}…`,`${a} and ${b} more makes how many?`],`${a} + ${b} = ${c}`);if(a>b)p.mis[a-b]='op_confuse';if(c<=15)p.vis=visDots(a,CUPS[0],b,CUPS[1]);return p}},
 {id:'c1_sub',cls:1,st:'ops',n:'Taking away within 20',pre:['c1_add'],exp:16,topic:'Subtraction',gen(d){const s=d==1?10:d==2?15:20;const a=R(3,s),b=R(1,a-1),c=a-b,who=nm();
   return mk(`${who} had ${a} kites. ${b} flew away. How many are left?`,c,{[a+b]:'op_confuse',[c+1]:'offbyone',[c-1]:'offbyone'},['Do we end up with more or fewer kites?',`Start at ${a} and count back ${b}.`,`${a} take away ${b}. Count back: ${a-1}, ${a-2}…`],`${a} − ${b} = ${c}`)}},
 {id:'c1_shapes',cls:1,st:'shape',n:'Shapes around us',pre:[],exp:10,topic:'Shapes',gen(d){if(d==3){const t=pick([['triangle',3],['square',4],['rectangle',4]]);
@@ -226,7 +232,8 @@ const SK=[
   return mk(`Kabir read these many pages each day. What is the average pages per day?`,s/k,{[s]:'mean_sum',[Math.max(...v)]:'data_read'},['First add all the pages.',`The total is ${s}.`,`Share ${s} equally over ${k} days.`],`(${v.join(' + ')}) ÷ ${k} = ${s/k}`,{vis:visBars(L,v)})}}
 ];
 const SKM=Object.fromEntries(SK.map(s=>[s.id,s]));
-function gen(id,d){const s=SKM[id];const p=s.gen(d);p.skill=id;p.d=d;p.exp=Math.round(s.exp*(0.8+0.2*d));
+// first=true asks for the skill's fixed opening question instead of a random one
+function gen(id,d,first){const s=SKM[id];const p=first&&s.first?s.first():s.gen(d);p.skill=id;p.d=d;p.exp=Math.round(s.exp*(0.8+0.2*d));
   if(SKM[id].cls<=2||p.kind==='mc'||p.fixed||p.extra){p.kind='mc';p.choices=p.fixed?p.fixed.slice():choices(p,p.extra)}return p}
 
 /* ---------- Olympiad (IMO-style sections) ---------- */

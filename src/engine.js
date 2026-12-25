@@ -1,6 +1,6 @@
 /* ---------- state and storage ---------- */
 const DEF=()=>({v:1,profile:null,set:{cap:0,chapter:[],reward:null,olymp:true,lang:'en',hours:[7,20],notebook:false,league:false,autopilot:true,remind:'18:30',exam:'imo',a11y:{dys:false,contrast:false,big:false},repLang:'en'},sk:{},at:[],stars:0,spent:0,owned:['blue'],wear:{color:'blue',hat:'',item:''},
-  badges:{},medals:{},tutor:[],mocks:[],weeks:{},shields:0,live:null,demo:false,upd:0,dev:'',extra:{},olyDone:{},diag:false,vid:{},evq:[],evlog:[],evn:0,games:{},missions:{},xray:[],hw:[],usage:{},flags:[],placed:null});
+  badges:{},medals:{},tutor:[],mocks:[],weeks:{},shields:0,live:null,demo:false,upd:0,dev:'',extra:{},olyDone:{},diag:false,vid:{},evq:[],evlog:[],evn:0,games:{},missions:{},xray:[],hw:[],usage:{},flags:[],placed:null,once:{}});
 let S=DEF();
 const DEV=Math.random().toString(36).slice(2,9);
 const dayNo=(t=Date.now())=>{const o=new Date(t).getTimezoneOffset();return Math.floor((t-o*60000)/86400000)};
@@ -16,6 +16,8 @@ function status(id){const s=S.sk[id];if(!s||!s.n)return 'new';
   return s.p>=0.95?'secure':'learning'}
 const STLAB={new:'Not started',learning:'Learning',secure:'Almost mastered',mastered:'Mastered',review:'Needs review'};
 function predict(id,d){const p=(S.sk[id]||{p:.15}).p;const slip=[0,.06,.12,.2][d],guess=.15;return p*(1-slip)+(1-p)*guess}
+// is this skill's opening question still waiting for this child? (only for children in the skill's own class)
+function firstDue(id){const s=SKM[id];return !!(s&&s.first&&S.profile.cls===s.cls&&!S.once[s.firstId])}
 function pickDiff(id){let best=1,bd=9;for(const d of [1,2,3]){const x=Math.abs(predict(id,d)-0.78);if(x<bd){bd=x;best=d}}return best} // aim for about 70 to 85% success
 function bkt(s,ok,p,h,ms){const guess=p.kind==='mc'?1/((p.choices&&p.choices.length)||4):0.05,slip=0.1,learn=0.12,q=s.p;
   let post=ok?q*(1-slip)/(q*(1-slip)+(1-q)*guess):q*slip/(q*slip+(1-q)*(1-guess));

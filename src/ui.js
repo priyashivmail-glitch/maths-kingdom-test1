@@ -119,7 +119,7 @@ function nextQ(){if(Q.i>=Q.n){finishQuest();return}
       const pre=rootWalk(Q.focus).map(x=>SKM[x]).filter(Boolean).sort((a,b)=>(S.sk[a.id]||{p:.15}).p-(S.sk[b.id]||{p:.15}).p)[0];
       if(pre&&(S.sk[pre.id]||{p:.15}).p<.85){id=pre.id;note=`Pip is warming up with a helper skill first: ${pre.n}.`;ev('walkback',{from:Q.focus,to:pre.id})}}
     else if(Q.i%4===3){const rv=classSkills().filter(s=>s.id!==Q.focus&&['mastered','review','secure'].includes(status(s.id)));if(rv.length){id=pick(rv).id;note='Quick review from another land.'}}
-    const boss=Q.i===Q.n-1;p=gen(id,boss?3:pickDiff(id));if(boss){p.boss=true;note='Puzzle gate! The last one is a little harder.'}}
+    const boss=Q.i===Q.n-1;p=Q.i===0&&firstDue(id)?gen(id,1,true):gen(id,boss?3:pickDiff(id));if(boss){p.boss=true;note='Puzzle gate! The last one is a little harder.'}}
   else if(Q.mode==='l'){if(Q.i===0){p=gen(Q.focus,1);p.worked=true;p.steps=p.hints.concat([p.why]);Q.ws=1;note='Worked example: watch each step, then it is your turn.'}
     else{p=gen(Q.focus,Q.i<3?1:2);note=Q.i<3?'Guided: the first hint is already showing.':'Now try one on your own.'}}
   else if(Q.mode==='c'){p=gen(Q.focus,3);note='Challenge: no hints, beat the clock. Speed only counts once a skill is mastered.'}
@@ -127,6 +127,7 @@ function nextQ(){if(Q.i>=Q.n){finishQuest();return}
   else if(Q.mode==='diag'){const s=diagNext();Q.tried.push(s.id);p=gen(s.id,2);note='Placement game: there are no wrong answers here, just do your best.'}
   else if(Q.mode==='o')p=olymp(Q.sec,cls);
   else p=olymp(Q.secs[Q.i],cls);
+  while(p.once&&Q.seenOnce)p=gen(p.skill,p.d);if(p.once)Q.seenOnce=true;// a fixed question shows at most once in a quest
   Q.p=p;Q.note=note;Q.sel='';Q.input='';Q.tries=0;Q.h=0;Q.ch=0;Q.first=0;Q.shown=performance.now();Q.idle=0;Q.hidAt=0;Q.chat=[];Q.done=false;Q.fb='';Q.say='';Q.showRep=false;Q.sim=null;Q.steps=[];Q.lastStep=0;Q.ink=0;
   Q.col=p.kind==='num'&&/^\d{2,4} [+−] \d{2,4} = \?$/.test(p.text)&&cls>=2;Q.colOn=false;
   if(Q.mode==='l'&&Q.i>0&&Q.i<3){Q.h=1;Q.say=p.hints[0]}
@@ -167,6 +168,7 @@ function check(){const p=Q.p;const given=p.kind==='mc'?Q.sel:Q.input;if(!given)r
   if(Q.tries===1){const r=record(p,{ok,ms,f:Q.first,ch:Q.ch,h:Q.h,ans:given,idle:Q.idle,mode:Q.mode==='diag'?'d':Q.mode});Q.rec=r.a;if(LANG==='hi')r.a.lg='hi';if(Q.steps.length)r.a.st=Q.steps.slice(0,6);if(Q.ink)r.a.ink=Q.ink;if(Q.colOn)r.a.col=1;if(r.badge)Q.newBadges.push(r.badge);
     if(Q.mode==='diag'){diagUpdate(p.skill,ok)}
     Q.res.push({ok,s:p.skill,ms,sec:p.sec})}
+  if(ok&&p.once)S.once[p.once]=Date.now();
   if(ok){let st=Q.tries>1?1:Q.h?2:3;if(Q.mode==='c')st*=2;const bonus=p.boss?5:0;if(!['mock','x'].includes(Q.mode)){S.stars+=st+bonus;Q.stars+=st+bonus}
     if(Q.tries>1){S.medals.bounce=(S.medals.bounce||0)+1;Q.rec.r=1}if(Q.h>=2&&Q.tries===1)S.medals.hint=(S.medals.hint||0)+1;if(p.boss)S.medals.boss=(S.medals.boss||0)+1;
     Q.streak=Q.tries===1?Q.streak+1:0;if(Q.streak===5)S.medals.steady=(S.medals.steady||0)+1;
