@@ -9,10 +9,17 @@ Object.assign(MIS,{
  rule_partial:{n:'Finds a rule that fits only the first pair',fix:'Test the rule on every pair in the table before using it.',nudge:'Does your rule work for all the pairs, not just the first one?'},
  weight_units:{n:'Compares numbers without looking at the units',fix:'Change both to grams first: 1 kg = 1,000 g.',nudge:'Are both in the same unit? 1 kg is 1,000 g.'}});
 
-function visNumLine(a,b,mx){const w=300,u=(w-20)/mx;let s=`<line x1="10" y1="50" x2="${w-10}" y2="50" stroke="currentColor" stroke-width="3"/>`;
+function visNumLine(a,b,mx){return svg(300,82,numLineMarks(a,b,mx),'number line')}
+function numLineMarks(a,b,mx){const w=300,u=(w-20)/mx;let s=`<line x1="10" y1="50" x2="${w-10}" y2="50" stroke="currentColor" stroke-width="3"/>`;
   for(let i=0;i<=mx;i++)s+=`<line x1="${10+i*u}" y1="44" x2="${10+i*u}" y2="56" stroke="currentColor" stroke-width="2"/>`+(mx<=20||i%5===0?`<text x="${10+i*u}" y="74" text-anchor="middle" font-size="12" fill="currentColor">${i}</text>`:'');
   s+=`<circle cx="${10+a*u}" cy="50" r="7" fill="#e0532b"/>`;for(let i=0;i<b;i++){const x0=10+(a+i)*u;s+=`<path d="M${x0} 44 q${u/2} -26 ${u} 0" fill="none" stroke="#2f74e0" stroke-width="2.5"/>`}
-  return svg(w,82,s,'number line')}
+  return s}
+// a laddoos + b laddoos in one row (up to 5 in all), with the number line below: start at a, jump b forward
+function visLaddooLine(a,b,mx){const gap=40,x0=150-(a+b)*gap/2,px=x0+a*gap;let s='';
+  for(let i=0;i<a;i++)s+=laddoo(x0+i*gap,24,CUPS[0]);
+  s+=`<path class="addsign" d="M${px-9} 26 h18 M${px} 17 v18" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+  for(let i=1;i<=b;i++)s+=laddoo(px+i*gap,24,CUPS[1]);
+  return svg(300,144,`<g transform="translate(-30 0) scale(1.2)">${s}</g><g class="numline" transform="translate(0 60)">${numLineMarks(a,b,mx)}</g>`,`${a} laddoos plus ${b} more, above a number line`)}
 function visRibbons(r,b){const u=24;let s='';[[r,'#e0453a'],[b,'#2f74e0']].forEach(([n,c],j)=>{for(let i=0;i<n;i++)s+=`<rect x="${8+i*u}" y="${10+j*40}" width="${u-2}" height="26" rx="4" fill="${c}"/>`});return svg(16+Math.max(r,b)*u,90,s,'two ribbons made of blocks')}
 function visPoly(n,c='#7c58e8'){const pts=[];for(let i=0;i<n;i++){const t=-Math.PI/2+i*2*Math.PI/n;pts.push((70+55*Math.cos(t)).toFixed(1)+','+(68+55*Math.sin(t)).toFixed(1))}return svg(140,130,`<polygon points="${pts.join(' ')}" fill="${c}"/>`,n+'-sided shape')}
 function visPicto(rows,key,sym){let s='';rows.forEach(([lab,v],i)=>{const y=14+i*38;s+=`<text x="4" y="${y+18}" font-size="13" font-weight="700" fill="currentColor">${esc(lab)}</text>`;const full=Math.floor(v/key),half=v%key?1:0;
@@ -28,7 +35,11 @@ function visSym(t){const c='#13a39a';const m={square:`<rect x="30" y="20" width=
   return svg(140,120,m[t],t)}
 
 SK.push(
-{id:'c1_numline',cls:1,st:'num',n:'Jumping on the number line',pre:['c1_count'],exp:14,topic:'Numbers 1 to 20',gen(d){const mx=d==1?10:20;const a=R(0,d==1?5:10),b=R(1,d==1?4:Math.min(8,mx-a));const c=a+b;
+{id:'c1_numline',cls:1,st:'num',n:'Jumping on the number line',pre:['c1_count'],exp:14,topic:'Numbers 1 to 20',
+  // story sum (3 + 2 = 5): comes first in practice until the child gets it right, then about 1 time in 6 at the easy level
+  firstId:'laddoo',first(){return mk('Riya has 3 laddoos and gets 2 more. How many laddoos now?',5,{4:'offbyone',6:'offbyone',1:'op_confuse'},['Start at 3 in your head.','Count on 2 more: 4, 5…','3 and 2 more makes how many?'],'3 + 2 = 5',{vis:visLaddooLine(3,2,10),once:'laddoo'})},
+  gen(d){if(d==1&&R(1,6)===1)return this.first();
+  const mx=d==1?10:20;const a=R(0,d==1?5:10),b=R(1,d==1?4:Math.min(8,mx-a));const c=a+b;
   return mk(`Start at ${a}. Jump ${b} steps forward. Where do you land?`,c,{[c-1]:'offbyone',[c+1]:'offbyone',[b]:'op_confuse'},['Put your finger on '+a+'.','Count each jump: one, two…','Do not count the number you start on.'],`${a} and ${b} jumps forward is ${c}.`,{vis:visNumLine(a,b,mx)})}},
 {id:'c1_measure',cls:1,st:'meas',n:'Longer and shorter',pre:[],exp:10,topic:'Measurement',gen(d){let r=R(2,9),b=R(2,9);while(r===b||(d==1&&Math.abs(r-b)<3))b=R(2,9);
   if(d==1)return mk('Which ribbon is longer?',r>b?'Red':'Blue',{[r>b?'Blue':'Red']:'compare_len'},['Look at where each ribbon ends.','Count the blocks in each ribbon.','More blocks means longer.'],`The ${r>b?'red':'blue'} ribbon is longer.`,{vis:visRibbons(r,b),fixed:['Red','Blue']});

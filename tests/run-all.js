@@ -47,6 +47,10 @@ const t10=node('t10.js');
 const t10bad=(t10.stdout||'').trim().split('\n').filter(l=>l&&!l.startsWith('ok '));
 report('main screens open without errors',t10.status===0&&t10bad.length===0,t10bad.join('\n')||t10.stderr);
 
+// The Class 1 laddoo story sum in Number Valley: comes first until answered right, for new and existing children
+const lad=node('laddoo.js');
+report('laddoo question works in English and Hindi',lad.status===0&&/^ok laddoo/m.test(lad.stdout),lad.status===0?'':lad.stdout+lad.stderr);
+
 // Add new checks above this line.
 console.log(failed?`\n${failed} check(s) failed.`:'\nAll checks passed.');
 process.exit(failed?1:0);

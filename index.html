@@ -306,11 +306,17 @@ const MIS={
 
 /* ---------- visuals (SVG) ---------- */
 const svg=(w,h,inner,lab)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(lab||'picture')}" class="vis">${inner}</svg>`;
-function visDots(n,col,n2,col2){let s='',i=0;const tot=n+(n2||0),per=5,rows=Math.ceil(tot/per)+(n2?1:0);
-  const put=(k,c,r0)=>{for(let j=0;j<k;j++){const r=r0+Math.floor(j/per),x=22+(j%per)*40,y=22+r*40;
-    s+=`<circle cx="${x}" cy="${y}" r="15" fill="${c}"/><path d="M${x} ${y-15} q5 -9 11 -6" stroke="#3a7d2b" stroke-width="4" fill="none" stroke-linecap="round"/>`}};
+// one laddoo in a paper cup, drawn around (x, y); cup is the cup's colour. No gradients: the live class safety filter removes them.
+const CUPS=['#13a39a','#d9467f'];
+function laddoo(x,y,cup){return `<g class="laddoo"><circle cx="${x}" cy="${y}" r="15" fill="#d97a0b"/><circle cx="${x-1}" cy="${y-1.5}" r="13" fill="#f9a825"/>`
+  +[[-7,-4,'#ffd54f'],[-1,-9,'#e65100'],[5,-6,'#ffd54f'],[9,0,'#e65100'],[1,-2,'#ffe082'],[-9,2,'#e65100'],[-4,3,'#ffd54f'],[5,3,'#ffd54f']].map(([p,q,c])=>`<circle cx="${x+p}" cy="${y+q}" r="2.2" fill="${c}"/>`).join('')
+  +`<path d="M${x-3} ${y-13} q4 -5 8 0 q-4 3 -8 0" fill="#7cb342"/><path d="M${x-16} ${y+5} l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l-5 12 q-11 4 -22 0 z" fill="${cup}"/></g>`}
+// one group = mangoes to count; two groups = laddoos (the colours are then the paper cups), used by the laddoo sums in Operation Hills
+function visDots(n,col,n2,col2){let s='',i=0;const tot=n+(n2||0),per=5,st=n2?44:40,rows=Math.ceil(tot/per)+(n2?1:0);
+  const put=(k,c,r0)=>{for(let j=0;j<k;j++){const r=r0+Math.floor(j/per),x=22+(j%per)*40,y=22+r*st;
+    s+=n2?laddoo(x,y,c):`<circle cx="${x}" cy="${y}" r="15" fill="${c}"/><path d="M${x} ${y-15} q5 -9 11 -6" stroke="#3a7d2b" stroke-width="4" fill="none" stroke-linecap="round"/>`}};
   put(n,col||'#f4a62a',0);let r1=Math.ceil(n/per);if(n2)put(n2,col2||'#e0532b',r1+0.15);
-  return svg(210,22+(Math.ceil(n/per)+(n2?Math.ceil(n2/per)+0.2:0))*40,s,tot+' fruits')}
+  return svg(210,22+(Math.ceil(n/per)+(n2?Math.ceil(n2/per)+0.2:0))*st,s,n2?`${n} laddoos and ${n2} more`:tot+' fruits')}
 function visBlocks(h,t,o){let s='',x=6;for(let i=0;i<h;i++){s+=`<rect x="${x}" y="6" width="60" height="60" rx="3" fill="#7c58e8"/>`;for(let k=1;k<10;k++)s+=`<line x1="${x+k*6}" y1="6" x2="${x+k*6}" y2="66" stroke="#fff" stroke-opacity=".35"/>`;x+=66}
   for(let i=0;i<t;i++){s+=`<rect x="${x}" y="6" width="9" height="60" rx="2" fill="#13a39a"/>`;x+=13}
   x+=6;for(let i=0;i<o;i++){s+=`<rect x="${x+(i%3)*12}" y="${48-Math.floor(i/3)*12}" width="9" height="9" rx="2" fill="#ef7d1a"/>`}
@@ -362,7 +368,7 @@ const SK=[
   do{a=R(1,mx);b=R(1,mx)}while(a===b||(d==3&&Math.floor(a/10)===Math.floor(b/10)));const big=Math.max(a,b),sm=Math.min(a,b);
   return mk(`Which number is bigger: ${a} or ${b}?`,big,{[sm]:(sm%10>big%10?'bigger_digit':'compare')},['Look at the tens digit first.','The number with more tens is bigger.',`Compare ${Math.floor(a/10)} tens and ${Math.floor(b/10)} tens.`],`${big} is bigger than ${sm}.`,{fixed:[String(a),String(b)]})}},
 {id:'c1_add',cls:1,st:'ops',n:'Adding within 20',pre:['c1_count'],exp:15,topic:'Addition',gen(d){const s=d==1?10:d==2?15:20;const a=R(1,s-2),b=R(1,s-a),c=a+b,who=nm();
-  const p=mk(`${who} has ${a} laddoos and gets ${b} more. How many laddoos now?`,c,{[c-1]:'offbyone',[c+1]:'offbyone'},[`Start at ${a} in your head.`,`Count on ${b} more: ${a+1}, ${a+2}…`,`${a} and ${b} more makes how many?`],`${a} + ${b} = ${c}`);if(a>b)p.mis[a-b]='op_confuse';if(c<=15)p.vis=visDots(a,'#f4a62a',b,'#e0532b');return p}},
+  const p=mk(`${who} has ${a} laddoos and gets ${b} more. How many laddoos now?`,c,{[c-1]:'offbyone',[c+1]:'offbyone'},[`Start at ${a} in your head.`,`Count on ${b} more: ${a+1}, ${a+2}…`,`${a} and ${b} more makes how many?`],`${a} + ${b} = ${c}`);if(a>b)p.mis[a-b]='op_confuse';if(c<=15)p.vis=visDots(a,CUPS[0],b,CUPS[1]);return p}},
 {id:'c1_sub',cls:1,st:'ops',n:'Taking away within 20',pre:['c1_add'],exp:16,topic:'Subtraction',gen(d){const s=d==1?10:d==2?15:20;const a=R(3,s),b=R(1,a-1),c=a-b,who=nm();
   return mk(`${who} had ${a} kites. ${b} flew away. How many are left?`,c,{[a+b]:'op_confuse',[c+1]:'offbyone',[c-1]:'offbyone'},['Do we end up with more or fewer kites?',`Start at ${a} and count back ${b}.`,`${a} take away ${b}. Count back: ${a-1}, ${a-2}…`],`${a} − ${b} = ${c}`)}},
 {id:'c1_shapes',cls:1,st:'shape',n:'Shapes around us',pre:[],exp:10,topic:'Shapes',gen(d){if(d==3){const t=pick([['triangle',3],['square',4],['rectangle',4]]);
@@ -469,7 +475,8 @@ const SK=[
   return mk(`Kabir read these many pages each day. What is the average pages per day?`,s/k,{[s]:'mean_sum',[Math.max(...v)]:'data_read'},['First add all the pages.',`The total is ${s}.`,`Share ${s} equally over ${k} days.`],`(${v.join(' + ')}) ÷ ${k} = ${s/k}`,{vis:visBars(L,v)})}}
 ];
 const SKM=Object.fromEntries(SK.map(s=>[s.id,s]));
-function gen(id,d){const s=SKM[id];const p=s.gen(d);p.skill=id;p.d=d;p.exp=Math.round(s.exp*(0.8+0.2*d));
+// first=true asks for the skill's fixed opening question instead of a random one
+function gen(id,d,first){const s=SKM[id];const p=first&&s.first?s.first():s.gen(d);p.skill=id;p.d=d;p.exp=Math.round(s.exp*(0.8+0.2*d));
   if(SKM[id].cls<=2||p.kind==='mc'||p.fixed||p.extra){p.kind='mc';p.choices=p.fixed?p.fixed.slice():choices(p,p.extra)}return p}
 
 /* ---------- Olympiad (IMO-style sections) ---------- */
@@ -506,10 +513,17 @@ Object.assign(MIS,{
  rule_partial:{n:'Finds a rule that fits only the first pair',fix:'Test the rule on every pair in the table before using it.',nudge:'Does your rule work for all the pairs, not just the first one?'},
  weight_units:{n:'Compares numbers without looking at the units',fix:'Change both to grams first: 1 kg = 1,000 g.',nudge:'Are both in the same unit? 1 kg is 1,000 g.'}});
 
-function visNumLine(a,b,mx){const w=300,u=(w-20)/mx;let s=`<line x1="10" y1="50" x2="${w-10}" y2="50" stroke="currentColor" stroke-width="3"/>`;
+function visNumLine(a,b,mx){return svg(300,82,numLineMarks(a,b,mx),'number line')}
+function numLineMarks(a,b,mx){const w=300,u=(w-20)/mx;let s=`<line x1="10" y1="50" x2="${w-10}" y2="50" stroke="currentColor" stroke-width="3"/>`;
   for(let i=0;i<=mx;i++)s+=`<line x1="${10+i*u}" y1="44" x2="${10+i*u}" y2="56" stroke="currentColor" stroke-width="2"/>`+(mx<=20||i%5===0?`<text x="${10+i*u}" y="74" text-anchor="middle" font-size="12" fill="currentColor">${i}</text>`:'');
   s+=`<circle cx="${10+a*u}" cy="50" r="7" fill="#e0532b"/>`;for(let i=0;i<b;i++){const x0=10+(a+i)*u;s+=`<path d="M${x0} 44 q${u/2} -26 ${u} 0" fill="none" stroke="#2f74e0" stroke-width="2.5"/>`}
-  return svg(w,82,s,'number line')}
+  return s}
+// a laddoos + b laddoos in one row (up to 5 in all), with the number line below: start at a, jump b forward
+function visLaddooLine(a,b,mx){const gap=40,x0=150-(a+b)*gap/2,px=x0+a*gap;let s='';
+  for(let i=0;i<a;i++)s+=laddoo(x0+i*gap,24,CUPS[0]);
+  s+=`<path class="addsign" d="M${px-9} 26 h18 M${px} 17 v18" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+  for(let i=1;i<=b;i++)s+=laddoo(px+i*gap,24,CUPS[1]);
+  return svg(300,144,`<g transform="translate(-30 0) scale(1.2)">${s}</g><g class="numline" transform="translate(0 60)">${numLineMarks(a,b,mx)}</g>`,`${a} laddoos plus ${b} more, above a number line`)}
 function visRibbons(r,b){const u=24;let s='';[[r,'#e0453a'],[b,'#2f74e0']].forEach(([n,c],j)=>{for(let i=0;i<n;i++)s+=`<rect x="${8+i*u}" y="${10+j*40}" width="${u-2}" height="26" rx="4" fill="${c}"/>`});return svg(16+Math.max(r,b)*u,90,s,'two ribbons made of blocks')}
 function visPoly(n,c='#7c58e8'){const pts=[];for(let i=0;i<n;i++){const t=-Math.PI/2+i*2*Math.PI/n;pts.push((70+55*Math.cos(t)).toFixed(1)+','+(68+55*Math.sin(t)).toFixed(1))}return svg(140,130,`<polygon points="${pts.join(' ')}" fill="${c}"/>`,n+'-sided shape')}
 function visPicto(rows,key,sym){let s='';rows.forEach(([lab,v],i)=>{const y=14+i*38;s+=`<text x="4" y="${y+18}" font-size="13" font-weight="700" fill="currentColor">${esc(lab)}</text>`;const full=Math.floor(v/key),half=v%key?1:0;
@@ -525,7 +539,11 @@ function visSym(t){const c='#13a39a';const m={square:`<rect x="30" y="20" width=
   return svg(140,120,m[t],t)}
 
 SK.push(
-{id:'c1_numline',cls:1,st:'num',n:'Jumping on the number line',pre:['c1_count'],exp:14,topic:'Numbers 1 to 20',gen(d){const mx=d==1?10:20;const a=R(0,d==1?5:10),b=R(1,d==1?4:Math.min(8,mx-a));const c=a+b;
+{id:'c1_numline',cls:1,st:'num',n:'Jumping on the number line',pre:['c1_count'],exp:14,topic:'Numbers 1 to 20',
+  // story sum (3 + 2 = 5): comes first in practice until the child gets it right, then about 1 time in 6 at the easy level
+  firstId:'laddoo',first(){return mk('Riya has 3 laddoos and gets 2 more. How many laddoos now?',5,{4:'offbyone',6:'offbyone',1:'op_confuse'},['Start at 3 in your head.','Count on 2 more: 4, 5…','3 and 2 more makes how many?'],'3 + 2 = 5',{vis:visLaddooLine(3,2,10),once:'laddoo'})},
+  gen(d){if(d==1&&R(1,6)===1)return this.first();
+  const mx=d==1?10:20;const a=R(0,d==1?5:10),b=R(1,d==1?4:Math.min(8,mx-a));const c=a+b;
   return mk(`Start at ${a}. Jump ${b} steps forward. Where do you land?`,c,{[c-1]:'offbyone',[c+1]:'offbyone',[b]:'op_confuse'},['Put your finger on '+a+'.','Count each jump: one, two…','Do not count the number you start on.'],`${a} and ${b} jumps forward is ${c}.`,{vis:visNumLine(a,b,mx)})}},
 {id:'c1_measure',cls:1,st:'meas',n:'Longer and shorter',pre:[],exp:10,topic:'Measurement',gen(d){let r=R(2,9),b=R(2,9);while(r===b||(d==1&&Math.abs(r-b)<3))b=R(2,9);
   if(d==1)return mk('Which ribbon is longer?',r>b?'Red':'Blue',{[r>b?'Blue':'Red']:'compare_len'},['Look at where each ribbon ends.','Count the blocks in each ribbon.','More blocks means longer.'],`The ${r>b?'red':'blue'} ribbon is longer.`,{vis:visRibbons(r,b),fixed:['Red','Blue']});
@@ -687,6 +705,7 @@ const HI={Map:'नक्शा',Lessons:'पाठ',Games:'खेल',Helper:'�
  Red:'लाल',Blue:'नीला',Yellow:'पीला',Green:'हरा',Circle:'वृत्त',Triangle:'त्रिभुज',Square:'वर्ग',Rectangle:'आयत',Oval:'अंडाकार',Acute:'न्यून',Right:'समकोण',Obtuse:'अधिक',Straight:'सरल',
  'Add the ones first.':'पहले इकाई जोड़ो।','Start with the ones column.':'इकाई के खाने से शुरू करो।','Line up hundreds, tens and ones.':'सैकड़ा, दहाई और इकाई एक सीध में लिखो।','Think of equal groups.':'बराबर समूहों के बारे में सोचो।',
  'These are equal groups.':'ये बराबर समूह हैं।','Equal groups: multiply.':'बराबर समूह: गुणा करो।','Look at the tens digit first.':'पहले दहाई का अंक देखो।','The number with more tens is bigger.':'जिसमें ज़्यादा दहाई, वह बड़ी।',
+ 'Riya has 3 laddoos and gets 2 more. How many laddoos now?':'रिया के पास 3 लड्डू हैं और उसे 2 और मिलते हैं। अब उसके पास कितने लड्डू हैं?',
  'Touch each mango once as you count.':'गिनते समय हर आम को एक बार छुओ।','Count a full row of 5 first, then keep counting.':'पहले 5 की पूरी पंक्ति गिनो, फिर आगे गिनते रहो।','Each full row has 5. Count on from there.':'हर पूरी पंक्ति में 5 हैं। वहाँ से आगे गिनो।',
  'Do we end up with more or fewer kites?':'आखिर में पतंगें ज़्यादा हुईं या कम?','Look at the sides. Are they straight or curved?':'भुजाएँ देखो। सीधी हैं या मुड़ी हुई?','Count the sides.':'भुजाएँ गिनो।','Say the colours out loud.':'रंग ज़ोर से बोलो।','Find the part that repeats.':'दोहराने वाला हिस्सा ढूँढो।',
  'Look at the number on each coin.':'हर सिक्के पर लिखी संख्या देखो।','Start with the biggest coin.':'सबसे बड़े सिक्के से शुरू करो।','Count ALL the equal parts first.':'पहले सारे बराबर हिस्से गिनो।','The short hand shows the hour.':'छोटी सुई घंटा बताती है।',
@@ -709,6 +728,8 @@ const HIP=[
  [/^(\d+) ÷ (\d+) = \? \(give the quotient(, ignore the remainder)?\)$/,(a,b,r)=>`${a} ÷ ${b} = ? (भागफल लिखो${r?', शेष छोड़ दो':''})`],[/^(.+) = \? \(write it like 5\/6\)$/,e=>`${e} = ? (5/6 की तरह लिखो)`],
  [/^(.+) measures ([\d.]+) (\w+)\. How many (\w+) is that\?$/,(x,n,u,v)=>`${HX(x)} ${n} ${UN(u)} है। यह कितने ${UN(v)} हुआ?`],
  [/^(\w+) had (\d+) kites\. (\d+) flew away\. How many are left\?$/,(w,a,b)=>`${w} के पास ${a} पतंगें थीं। ${b} उड़ गईं। कितनी बचीं?`],
+ [/^(\d+) laddoos plus (\d+) more, above a number line$/,(a,b)=>`${a} लड्डू और ${b} और, नीचे संख्या रेखा`],
+ [/^(\d+) laddoos and (\d+) more$/,(a,b)=>`${a} लड्डू और ${b} और`],
  [/^(\w+) has (\d+) laddoos and gets (\d+) more\. How many laddoos now\?$/,(w,a,b)=>`${w} के पास ${a} लड्डू हैं और ${b} और मिलते हैं। अब कितने लड्डू हैं?`],
  [/^\? \+ (\d+) = (\d+)\. What is the missing number\?$/,(b,c)=>`? + ${b} = ${c}। छूटी हुई संख्या क्या है?`],[/^A box holds (\d+) pencils\. How many pencils in (\d+) boxes\?$/,(a,b)=>`एक डिब्बे में ${a} पेंसिलें हैं। ${b} डिब्बों में कितनी पेंसिलें?`],
  [/^A box is (\d+) cm long, (\d+) cm wide and (\d+) cm high\. What is its volume in cubic cm\?$/,(a,b,c)=>`एक डिब्बा ${a} सेमी लंबा, ${b} सेमी चौड़ा और ${c} सेमी ऊँचा है। इसका आयतन कितने घन सेमी है?`],
@@ -855,7 +876,7 @@ HIP.push([/^I can't tell you the answer, but here is a clue: (.+)$/,a=>`मै�
 
 /* ---------- state and storage ---------- */
 const DEF=()=>({v:1,profile:null,set:{cap:0,chapter:[],reward:null,olymp:true,lang:'en',hours:[7,20],notebook:false,league:false,autopilot:true,remind:'18:30',exam:'imo',a11y:{dys:false,contrast:false,big:false},repLang:'en'},sk:{},at:[],stars:0,spent:0,owned:['blue'],wear:{color:'blue',hat:'',item:''},
-  badges:{},medals:{},tutor:[],mocks:[],weeks:{},shields:0,live:null,demo:false,upd:0,dev:'',extra:{},olyDone:{},diag:false,vid:{},evq:[],evlog:[],evn:0,games:{},missions:{},xray:[],hw:[],usage:{},flags:[],placed:null});
+  badges:{},medals:{},tutor:[],mocks:[],weeks:{},shields:0,live:null,demo:false,upd:0,dev:'',extra:{},olyDone:{},diag:false,vid:{},evq:[],evlog:[],evn:0,games:{},missions:{},xray:[],hw:[],usage:{},flags:[],placed:null,once:{}});
 let S=DEF();
 const DEV=Math.random().toString(36).slice(2,9);
 const dayNo=(t=Date.now())=>{const o=new Date(t).getTimezoneOffset();return Math.floor((t-o*60000)/86400000)};
@@ -871,6 +892,8 @@ function status(id){const s=S.sk[id];if(!s||!s.n)return 'new';
   return s.p>=0.95?'secure':'learning'}
 const STLAB={new:'Not started',learning:'Learning',secure:'Almost mastered',mastered:'Mastered',review:'Needs review'};
 function predict(id,d){const p=(S.sk[id]||{p:.15}).p;const slip=[0,.06,.12,.2][d],guess=.15;return p*(1-slip)+(1-p)*guess}
+// is this skill's opening question still waiting for this child? (only for children in the skill's own class)
+function firstDue(id){const s=SKM[id];return !!(s&&s.first&&S.profile.cls===s.cls&&!S.once[s.firstId])}
 function pickDiff(id){let best=1,bd=9;for(const d of [1,2,3]){const x=Math.abs(predict(id,d)-0.78);if(x<bd){bd=x;best=d}}return best} // aim for about 70 to 85% success
 function bkt(s,ok,p,h,ms){const guess=p.kind==='mc'?1/((p.choices&&p.choices.length)||4):0.05,slip=0.1,learn=0.12,q=s.p;
   let post=ok?q*(1-slip)/(q*(1-slip)+(1-q)*guess):q*slip/(q*slip+(1-q)*(1-guess));
@@ -1329,7 +1352,7 @@ function nextQ(){if(Q.i>=Q.n){finishQuest();return}
       const pre=rootWalk(Q.focus).map(x=>SKM[x]).filter(Boolean).sort((a,b)=>(S.sk[a.id]||{p:.15}).p-(S.sk[b.id]||{p:.15}).p)[0];
       if(pre&&(S.sk[pre.id]||{p:.15}).p<.85){id=pre.id;note=`Pip is warming up with a helper skill first: ${pre.n}.`;ev('walkback',{from:Q.focus,to:pre.id})}}
     else if(Q.i%4===3){const rv=classSkills().filter(s=>s.id!==Q.focus&&['mastered','review','secure'].includes(status(s.id)));if(rv.length){id=pick(rv).id;note='Quick review from another land.'}}
-    const boss=Q.i===Q.n-1;p=gen(id,boss?3:pickDiff(id));if(boss){p.boss=true;note='Puzzle gate! The last one is a little harder.'}}
+    const boss=Q.i===Q.n-1;p=Q.i===0&&firstDue(id)?gen(id,1,true):gen(id,boss?3:pickDiff(id));if(boss){p.boss=true;note='Puzzle gate! The last one is a little harder.'}}
   else if(Q.mode==='l'){if(Q.i===0){p=gen(Q.focus,1);p.worked=true;p.steps=p.hints.concat([p.why]);Q.ws=1;note='Worked example: watch each step, then it is your turn.'}
     else{p=gen(Q.focus,Q.i<3?1:2);note=Q.i<3?'Guided: the first hint is already showing.':'Now try one on your own.'}}
   else if(Q.mode==='c'){p=gen(Q.focus,3);note='Challenge: no hints, beat the clock. Speed only counts once a skill is mastered.'}
@@ -1337,6 +1360,7 @@ function nextQ(){if(Q.i>=Q.n){finishQuest();return}
   else if(Q.mode==='diag'){const s=diagNext();Q.tried.push(s.id);p=gen(s.id,2);note='Placement game: there are no wrong answers here, just do your best.'}
   else if(Q.mode==='o')p=olymp(Q.sec,cls);
   else p=olymp(Q.secs[Q.i],cls);
+  while(p.once&&Q.seenOnce)p=gen(p.skill,p.d);if(p.once)Q.seenOnce=true;// a fixed question shows at most once in a quest
   Q.p=p;Q.note=note;Q.sel='';Q.input='';Q.tries=0;Q.h=0;Q.ch=0;Q.first=0;Q.shown=performance.now();Q.idle=0;Q.hidAt=0;Q.chat=[];Q.done=false;Q.fb='';Q.say='';Q.showRep=false;Q.sim=null;Q.steps=[];Q.lastStep=0;Q.ink=0;
   Q.col=p.kind==='num'&&/^\d{2,4} [+−] \d{2,4} = \?$/.test(p.text)&&cls>=2;Q.colOn=false;
   if(Q.mode==='l'&&Q.i>0&&Q.i<3){Q.h=1;Q.say=p.hints[0]}
@@ -1377,6 +1401,7 @@ function check(){const p=Q.p;const given=p.kind==='mc'?Q.sel:Q.input;if(!given)r
   if(Q.tries===1){const r=record(p,{ok,ms,f:Q.first,ch:Q.ch,h:Q.h,ans:given,idle:Q.idle,mode:Q.mode==='diag'?'d':Q.mode});Q.rec=r.a;if(LANG==='hi')r.a.lg='hi';if(Q.steps.length)r.a.st=Q.steps.slice(0,6);if(Q.ink)r.a.ink=Q.ink;if(Q.colOn)r.a.col=1;if(r.badge)Q.newBadges.push(r.badge);
     if(Q.mode==='diag'){diagUpdate(p.skill,ok)}
     Q.res.push({ok,s:p.skill,ms,sec:p.sec})}
+  if(ok&&p.once)S.once[p.once]=Date.now();
   if(ok){let st=Q.tries>1?1:Q.h?2:3;if(Q.mode==='c')st*=2;const bonus=p.boss?5:0;if(!['mock','x'].includes(Q.mode)){S.stars+=st+bonus;Q.stars+=st+bonus}
     if(Q.tries>1){S.medals.bounce=(S.medals.bounce||0)+1;Q.rec.r=1}if(Q.h>=2&&Q.tries===1)S.medals.hint=(S.medals.hint||0)+1;if(p.boss)S.medals.boss=(S.medals.boss||0)+1;
     Q.streak=Q.tries===1?Q.streak+1:0;if(Q.streak===5)S.medals.steady=(S.medals.steady||0)+1;
