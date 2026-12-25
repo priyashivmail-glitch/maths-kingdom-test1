@@ -4,7 +4,12 @@ const SAFE={
  hurt:/\b(someone (hits|hurts|touches) me|(he|she|they) (hit|hurt|touch)(es|s)? me|i am scared at home|bully|bullied|beats me)\b|मुझे मारत/i,
  rude:/\b(stupid|idiot|shut up|dumb|hate you)\b|बेवकूफ/i,
  adult:/\b(sex|porn|drugs?|alcohol|beer|gun|weapon|bomb)\b/i};
-function safeIn(msg,ctx){const pii=piiCheck(msg);const kid=S&&S.profile?S.profile.name:'';
+// a child's words that may hold private details: phone, email, link (also in Hindi digits), name, school or address
+const PRIVATE=/\b(my (full )?name is|my school('s name)? is|name of my school|i study (in|at) (?!(class|grade|std|the)\b)|i live (in|at|near|on)|my (house|flat|home) (is|number|no))\b|मेरा नाम|मेरा (नंबर|नम्बर|फ़ोन|फोन|मोबाइल|पता)|मेरा स्कूल|मेरे स्कूल का नाम|रहत[ाी] हू/i;
+function privateIn(t){const s=String(t||'').replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d));return piiCheck(s)||(PRIVATE.test(s)?'a name, school or address':'')}
+const HIDDEN_MSG='(message hidden: personal details)';
+const hidePrivate=t=>privateIn(t)?HIDDEN_MSG:String(t);
+function safeIn(msg,ctx){const pii=privateIn(msg);const kid=S&&S.profile?S.profile.name:'';
   if(SAFE.harm.test(msg)){logFlag({kind:'Pip chat: wellbeing',role:'child',why:'A message about wanting to hurt themselves. A grown-up should talk with the child today.',kid:ACTIVE,sev:'high'});
     return 'That sounds really hard, and you matter a lot. Please tell a grown-up you trust right now, like a parent or teacher. In India you can also call 1098 (Childline) any time.'}
   if(SAFE.hurt.test(msg)){logFlag({kind:'Pip chat: safety',role:'child',why:'The child wrote that someone is hurting or scaring them.',kid:ACTIVE,sev:'high'});

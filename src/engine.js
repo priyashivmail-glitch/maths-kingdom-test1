@@ -5,7 +5,8 @@ let S=DEF();
 const DEV=Math.random().toString(36).slice(2,9);
 const dayNo=(t=Date.now())=>{const o=new Date(t).getTimezoneOffset();return Math.floor((t-o*60000)/86400000)};
 const weekNo=(t=Date.now())=>Math.floor((dayNo(t)+3)/7);
-function merge(st){const d=DEF();const o=Object.assign(d,st||{});o.set=Object.assign(DEF().set,(st&&st.set)||{});o.wear=Object.assign(DEF().wear,(st&&st.wear)||{});o.set.a11y=Object.assign(DEF().set.a11y,(st&&st.set&&st.set.a11y)||{});return o}
+function merge(st){const d=DEF();const o=Object.assign(d,st||{});o.set=Object.assign(DEF().set,(st&&st.set)||{});o.wear=Object.assign(DEF().wear,(st&&st.wear)||{});o.set.a11y=Object.assign(DEF().set.a11y,(st&&st.set&&st.set.a11y)||{});
+  o.tutor=o.tutor.map(m=>m.who==='kid'?Object.assign({},m,{x:hidePrivate(m.x)}):m);return o}// also cleans logs saved by older versions
 function trim(){if(S.at.length>600)S.at=S.at.slice(-600);if(S.tutor.length>120)S.tutor=S.tutor.slice(-120);if(S.mocks.length>20)S.mocks=S.mocks.slice(-20);if(S.evlog.length>300)S.evlog=S.evlog.slice(-300);if(S.evq.length>500)S.evq=S.evq.slice(-500);if(S.hw.length>30)S.hw=S.hw.slice(-30);if(S.xray.length>30)S.xray=S.xray.slice(-30)}
 
 /* ---------- learning engine: Bayesian knowledge tracing + mastery rules ---------- */

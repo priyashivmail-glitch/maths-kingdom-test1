@@ -45,11 +45,19 @@ report('generated questions and explanations are consistent',g2.status===0&&/che
 // Main journeys open without errors: tutor, lesson, class, booking, safety desk
 const t10=node('t10.js');
 const t10bad=(t10.stdout||'').trim().split('\n').filter(l=>l&&!l.startsWith('ok '));
-report('main screens open without errors',t10.status===0&&t10bad.length===0,t10bad.join('\n')||t10.stderr);
+report('staff screens still work with the switch on',t10.status===0&&t10bad.length===0,t10bad.join('\n')||t10.stderr);
 
 // The Class 1 laddoo story sum in Number Valley: comes first until answered right, for new and existing children
 const lad=node('laddoo.js');
 report('laddoo question works in English and Hindi',lad.status===0&&/^ok laddoo/m.test(lad.stdout),lad.status===0?'':lad.stdout+lad.stderr);
+
+// Ask Pip privacy, with a fake AI: blocked messages and private details are never sent or saved
+const pip=node('pip.js');
+report('Ask Pip: blocked messages and private details stay out of the AI and the log',pip.status===0&&/^ok pip/m.test(pip.stdout),pip.status===0?'':pip.stdout+pip.stderr);
+
+// Switch off (what families get): every button on every screen, old links, alerts, consent, camera, saved progress
+const scr=node('screens.js',[],300000);
+report('self-paced app: no hidden or blank screens, protections kept',scr.status===0&&/^ok screens/m.test(scr.stdout),scr.status===0?'':scr.stdout+scr.stderr);
 
 // Add new checks above this line.
 console.log(failed?`\n${failed} check(s) failed.`:'\nAll checks passed.');

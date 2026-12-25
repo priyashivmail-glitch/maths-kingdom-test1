@@ -55,15 +55,15 @@ Object.assign(ACT,{
  vetok(id){F.vet[id]=Object.assign({},F.vet[id],{ok:1});saveF();render();toast(`${TM[id].name} can now teach`)}});
 document.addEventListener('change',e=>{const id=e.target.id;if(!id||!id.startsWith('tf_'))return;if(id==='tf_cls')TF.cls=+e.target.value;if(id==='tf_lang')TF.lang=e.target.value;if(id==='tf_spec')TF.spec=e.target.value;render('tutors')});
 document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();const v=s=>{const el=$(s);return el?el.value.trim():''};
-  if(f.id==='setupf'){const pin=v('#s_pin').replace(/\D/g,'');if(pin.length!==4){toast('Please choose a 4-digit PIN');return}F=FDEF();KIDS={};F.parent={name:v('#s_name').slice(0,30),pin,consent:{at:Date.now(),ver:'2026-12',rec:true},made:Date.now()};saveF();ROLE='parent';PARENT_OK=true;saveLocal();render('onboard');toast('Family created. Now add your child.')}
+  if(f.id==='setupf'){const pin=v('#s_pin').replace(/\D/g,'');if(pin.length!==4){toast('Please choose a 4-digit PIN');return}F=FDEF();KIDS={};F.parent={name:v('#s_name').slice(0,30),pin,consent:{at:Date.now(),ver:'2026-12',rec:STAFF_SCREENS},made:Date.now()};saveF();ROLE='parent';PARENT_OK=true;saveLocal();render('onboard');toast('Family created. Now add your child.')}
   else if(f.id==='gpinf'){if(v('#gpin')!==PPIN()){toast('That PIN did not match');$('#gpin').value='';return}PARENT_OK=true;const w=WHO;WHO='';
     if(w==='addkid'){ROLE='parent';saveLocal();render('onboard')}else if(WHOGO==='ops'){ROLE='ops';saveLocal();render('ops')}else{ROLE='parent';saveLocal();render(F.kids.length?'parent':'onboard')}}
   else if(f.id==='bookf'){const kid=v('#b_kid')||ACTIVE;const note=v('#b_note').slice(0,200);const bad=piiCheck(note);if(bad){toast(`Please remove ${bad} from the note`);return}
-    if(!F.parent.consent){toast('Please give consent in Family first');render('family');return}const t=TM[BK.tutor],g=BK.group?GM[BK.group]:null;
+    if(!F.parent.consent||!F.parent.consent.rec){toast('Please give consent in Family first');render('family');return}const t=TM[BK.tutor],g=BK.group?GM[BK.group]:null;
     if(!g&&!BK.demoNow&&busy(t.id,BK.start,BK.dur||30)){toast('That time was just taken. Please pick another.');ARG=t.id;render('tutor');return}
     const dur=g?g.dur:(BK.dur||30);const b=makeBooking({type:g?'group':'1:1',group:g?g.id:'',tutor:t.id,kid,start:BK.demoNow?demoSlot():BK.start,dur,skill:g?g.skill:(v('#b_sk')||focusFor(kid).id),note,price:BK.demoNow?0:g?g.fee:dur===45?Math.round(t.fee*1.4):t.fee,demoNow:!!BK.demoNow,consent:{rec:true,at:Date.now()}});
     useKid(kid);render('sessions');toast(`Booked: ${kidName(kid)} with ${first(t)}, ${fmtDay(b.start)} ${fmtH(b.start)}`)}
-  else if(f.id==='consf'){F.parent.consent={at:Date.now(),ver:'2026-12',rec:true};saveF();render();toast('Thank you. Consent saved.')}
+  else if(f.id==='consf'){F.parent.consent={at:Date.now(),ver:'2026-12',rec:STAFF_SCREENS};saveF();render();toast('Thank you. Consent saved.')}
   else if(f.id==='famf'){const pin=v('#f_pin').replace(/\D/g,'');F.parent.name=v('#f_name').slice(0,30);if(pin.length===4)F.parent.pin=pin;saveF();toast('Saved')}
   else if(f.id==='tnotef'){const b=bk(ARG);const n={did:v('#n_did'),well:v('#n_well'),next:v('#n_next')};for(const x of Object.values(n)){const bad=piiCheck(x);if(bad){toast(`Notes can't include ${bad}`);return}}
     b.notes=Object.assign(n,{by:TUTOR_ID,at:Date.now()});b.hw=v('#n_hw');if(b.status==='booked')b.status='done';

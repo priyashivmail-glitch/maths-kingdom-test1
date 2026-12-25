@@ -15,10 +15,10 @@ let LP=null;
 function lessonMins(id){return Math.max(2,Math.round(lessonScript(id).sc.reduce((a,x)=>a+x.say.split(' ').length,0)/150*60/60+1))}
 function vLessons(){const cls=S.profile.cls,list=classSkills(cls);const r=recommend();const lands={};for(const s of list)(lands[s.st]=lands[s.st]||[]).push(s);
   const card=s=>{const w=(S.vid||{})[s.id];return `<button class="lcard" data-act="lesson" data-arg="${s.id}" style="--lc:${LANDS[s.st].c}"><span class="lthumb">${tutorSVG(lessonTutor(s),{cls:'tav sm'})}<i>▶</i></span><span><b>${esc(s.n)}</b><small>${esc(first(lessonTutor(s)))} · about ${lessonMins(s.id)} min${w&&w.done?' · watched':''}</small></span></button>`};
-  return `<section class="lhero"><div><p class="mut">Video lessons · Class ${cls}</p><h1>Watch, then play</h1><p>Short lessons by our tutors for every skill on your map. Each one ends with a quest so you can try it yourself.</p>
+  return `<section class="lhero"><div><p class="mut">Video lessons · Class ${cls}</p><h1>Watch, then play</h1><p>Short lessons ${STAFF_SCREENS?'by our tutors ':''}for every skill on your map. Each one ends with a quest so you can try it yourself.</p>
    <div class="btns"><button class="big" data-act="lesson" data-arg="${r.s.id}">Watch: ${esc(r.s.n)}</button></div></div>${tutorSVG(lessonTutor(r.s),{cls:'tav xl'})}</section>
    ${Object.entries(lands).map(([st,l])=>`<h2 class="sec">${esc(LANDS[st].n)}</h2><div class="lgrid">${l.map(card).join('')}</div>`).join('')}
-   <p class="mut small sec">These lessons are animated walkthroughs built from the app's worked examples, voiced by your device. Recorded tutor videos can replace them skill by skill.</p>`}
+   <p class="mut small sec">These lessons are animated walkthroughs built from the app's worked examples, voiced by your device.${STAFF_SCREENS?' Recorded tutor videos can replace them skill by skill.':''}</p>`}
 function vLesson(){if(!LP)return vLessons();const L=LP.L,x=L.sc[LP.i];const src=LESSON_SRC[L.id];
   const body=src?`<video src="${esc(src)}" controls playsinline class="lvid"></video>`:sceneHTML(L,x);
   return `<section class="lesson" style="--lc:${LANDS[L.s.st].c}"><div class="qtop"><button class="ghost sm" data-act="lclose">Back to lessons</button><b>${esc(L.s.n)}</b><span class="mut small">with ${esc(L.t.name)}</span></div>

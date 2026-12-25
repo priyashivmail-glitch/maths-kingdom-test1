@@ -1,4 +1,5 @@
-const {make,api,errs}=require('./h.js');const dom=make();const A=api(dom);const {w,d,T,act,submit,txt,$,$$}=A;
+// The staff screens must keep working when the switch is on (make's second argument)
+const {make,api,errs}=require('./h.js');const dom=make(null,true);const A=api(dom);const {w,d,T,act,submit,txt,$,$$}=A;
 const step=(n,f)=>{try{const r=f();const e=errs.splice(0);console.log((e.length?'ERR ':'ok  ')+n+' -> '+String(r).slice(0,300)+(e.length?' '+e.join(' || ').slice(0,600):''))}catch(x){errs.splice(0);console.log('FAIL '+n+' '+(x.stack||x).split('\n').slice(0,3).join(' | '))}};
 setTimeout(()=>{act('demofam');
  step('tutor sign-in',()=>{act('tutorgo');const b=$$('[data-act=tsign]').filter(b=>!b.disabled)[0];act('tsign',b.dataset.arg);for(const v of ['tday','tavail','tprofile'])act('go',v);return T().VIEW});

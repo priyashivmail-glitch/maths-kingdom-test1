@@ -2,9 +2,11 @@ const {JSDOM,VirtualConsole}=require('jsdom');
 const fs=require('fs');
 const html=fs.readFileSync(require('path').join(__dirname,'..','test.html'),'utf8');
 const errs=[];
-function make(stub){
+function switchOn(h){const off='const STAFF_SCREENS=false;';if(h.split(off).length!==2)throw new Error('src/features.js must ship with STAFF_SCREENS=false');return h.replace(off,'const STAFF_SCREENS=true;')}
+// staff=true opens the app with the tutor, teacher and safety-desk switch on (only in this pretend browser; src/features.js is not changed)
+function make(stub,staff){
  const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push('jsdom: '+(e.stack||e.message).split('\n').slice(0,4).join(' | ')));vc.on('error',e=>errs.push('console.error: '+e));
- const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://example.test/',virtualConsole:vc,beforeParse(w){
+ const dom=new JSDOM(staff?switchOn(html):html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://example.test/',virtualConsole:vc,beforeParse(w){
   w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){},addListener(){}});w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=function(){};
   w.HTMLCanvasElement.prototype.getContext=function(){return new Proxy({},{get:(t,k)=>k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):()=>{} ,set:()=>true})};
   if(stub)stub(w);

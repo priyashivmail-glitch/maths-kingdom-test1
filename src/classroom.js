@@ -5,7 +5,8 @@ let CALL=null,MSGN=0;const CALLID=Math.random().toString(36).slice(2,10);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const PENS=['#1d2340','#e0453a','#2f74e0','#1d8f4e'];
 function humanTutor(){return CALL&&Object.values(CALL.peers).some(p=>p.role==='tutor')}
-async function joinCall(id,role){const b=bk(id);if(!b)return;if(CALL)leaveCall(true);lessonStop();
+async function joinCall(id,role){if(!STAFF_SCREENS)return;// no class, camera or microphone while the staff screens are hidden
+  const b=bk(id);if(!b)return;if(CALL)leaveCall(true);lessonStop();
   const t=TM[b.tutor];CALL={b,role,name:role==='tutor'?t.name:role==='parent'?'Grown-up':kidName(b.kid),peers:{},strokes:[],prob:null,hint:0,ev:[],t0:Date.now(),mic:true,cam:true,sim:null,local:null,pc:null,seen:new Set(),pen:PENS[role==='tutor'?1:0],marks:{},done:false};
   if(role==='kid'&&b.kid!==ACTIVE)useKid(b.kid);
   b.joined=b.joined||{};b.joined[role]=b.joined[role]||Date.now();saveF();render('call');boardInit();

@@ -13,17 +13,31 @@ Claude reads this file at the start of every session. Max owns this project and 
 
 - `src/` holds the source: `content*.js` (skills and question generators), `engine*.js` (learning engine and storage), `ui.js`, `views2.js`, `kidplus.js` (child screens), `parent*.js` (parent screens), `i18n*.js` (Hindi text), `tutor2.js` (safety filter and maths checker), `shell.html` (page and CSS).
 - `python3 src/build.py` joins them into `index.html` and `web/index.html`. On Windows, use `python` if `python3` isn't found. Never edit `index.html` or `web/index.html` by hand; edit `src/` and rebuild.
-- `web/` is the installable app that goes on Netlify (index.html, manifest, service worker, icons). If you change which files the app needs offline, also bump the cache name in `web/sw.js`.
+- `web/` is the installable app that goes on Netlify (index.html, manifest, service worker, icons). Change the cache name in `web/sw.js` for every release, or phones may keep showing the old app.
 - `npm test` builds a test copy (`test.html`) and runs the checks in `tests/`. Run `npm install` once first.
 - `content/` holds the syllabus and mental maths tricks as JSON and CSV. It is reference material for writing questions and, from week 6, for the AI hint tutor's syllabus store. The app does not read it yet.
 - Notes files: `NEXT.md` (what's next), and later `DATA.md` (what we store) and `COSTS.md` (services and prices).
 
+## Commands (Windows)
+
+- First time only: `npm.cmd install`
+- Build: `python src/build.py`
+- Test: `npm.cmd test`
+
+## Git workflow
+
+local → `test1` → `main`
+
+1. Work and test on the computer, on the `test1` branch.
+2. When Max says so, commit and push to `test1`.
+3. Max opens and merges the pull request from `test1` to `main`.
+
 ## How we work
 
 1. One small change at a time, in plain words, saying who it's for.
-2. Plan first (Plan Mode) for anything bigger than a one-line fix. List the files you will change and how Max can test it on a phone. Change nothing until Max approves.
+2. Always show a plan before editing, even for a small fix (use Plan Mode for bigger changes). List the files you will change and how Max can test it on a phone. Change nothing until Max approves.
 3. After a change: rebuild, run `npm test`, explain every file you changed, and say exactly what to tap on the phone to check it.
-4. Commit only when Max says so, with a one-line message. Never push to `main` directly and never merge a pull request. Max merges.
+4. Always run the tests before committing. If any fail, don't commit. Commit only when Max says so, with a one-line message. Never push to `main` directly and never merge a pull request. Max merges.
 5. If something breaks, find the one most likely cause and the smallest fix. Offer to undo to the last commit rather than piling on fixes.
 6. Don't state prices, limits, dates or laws as certain. Mark them "to check" and name the official page.
 
@@ -35,7 +49,7 @@ Claude reads this file at the start of every session. Max owns this project and 
 - Every new or changed question needs its answer worked out and shown to Max before it is added. Max solves new questions himself before they ship.
 
 **Children's data and safety**
-- Collect the least possible. A child is a nickname and a class, never a full name, school, phone number, address, location or photo of a face.
+- Collect the least possible. A child is a nickname and a class, never a real name, school, phone number, address, location or any photo.
 - No child's data goes to an AI model or any outside service without the parent's verified consent. The model sees a random child ID, the class and the skill only.
 - Never paste or commit real families' names, phone numbers or answers. Use made-up test families.
 - No ads, no advertising IDs, no tracking tools, no precise location (Google Play Families policy).

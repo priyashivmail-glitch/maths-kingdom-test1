@@ -88,7 +88,7 @@ function piiCheck(t){const s=String(t||'');const digits=s.replace(/[\s\-().+]/g,
   if(/(https?:\/\/|www\.|\.com\b|\.in\b|bit\.ly)/i.test(s))return 'a link';
   if(/\b(whats\s?app|insta(gram)?|snap(chat)?|facebook|telegram|discord|my number|phone number|call me|my address|where do you live|which school)\b/i.test(s))return 'contact or location details';
   return ''}
-function logFlag(o){F.flags=F.flags||[];F.flags.push(Object.assign({t:Date.now(),id:'f'+Date.now().toString(36)},o));if(F.flags.length>80)F.flags=F.flags.slice(-80);saveF()}
+function logFlag(o){F.flags=F.flags||[];F.flags.push(Object.assign({t:Date.now(),id:'f'+Date.now().toString(36)},o));while(F.flags.length>80){const i=F.flags.findIndex(f=>f.sev!=='high');F.flags.splice(Math.max(0,i),1)}saveF()}
 
 /* ---------- sanitise SVG pictures that arrive from another device in class ---------- */
 const SVG_OK=new Set(['svg','g','rect','circle','ellipse','line','polyline','polygon','path','text','tspan','title']);
