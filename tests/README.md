@@ -10,7 +10,10 @@ Run all checks with one command from the project folder:
 - the app builds from `src/`;
 - every skill's question generator makes questions without crashing;
 - every generated question has an answer, the answer is among the choices, and worked explanations pass the maths checker;
-- the main screens open without errors.
+- the tutor, teacher and safety-desk screens still open when their switch is on;
+- the laddoo question works;
+- with a fake AI, blocked messages and private details are never sent to Pip's AI, now or later, and private details are not saved (`pip.js`);
+- with the switch off (what families get), every button on all 20 screens works in English and Hindi, and alerts, consent, PIN, time limits and saved progress are kept (`screens.js`).
 
 `h.js` is the helper every test uses: it opens `test.html` in a pretend browser (jsdom).
 

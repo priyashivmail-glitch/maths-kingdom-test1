@@ -49,7 +49,7 @@ function setHash(v){if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)
 function vOnboard(){const p={};OCLS=3;return `<section class="onb">
  <div class="onb-art">${petSVG({stage:1,color:'blue',hat:'party'})}<h1>Welcome to Maths Kingdom</h1><p>Practise your school's maths through quests, with Pip as your helper.</p></div>
  <form id="onbf" class="card onb-form">
-  <h2>Add a child</h2><p class="mut">Only a nickname, class and board are stored. No ads, no chat with strangers. Tutors see the nickname only.</p>
+  <h2>Add a child</h2><p class="mut">Only a nickname, class and board are stored. No ads, no chat with strangers.${STAFF_SCREENS?' Tutors see the nickname only.':''}</p>
   <label>Child's nickname<input id="o_name" maxlength="16" value="${esc(p.name||'Aarav')}" autocomplete="off"></label>
   <div class="lab">Class</div><div class="seg" id="o_cls">${[1,2,3,4,5].map(c=>`<button type="button" data-act="ocls" data-arg="${c}" class="${(p.cls||3)===c?'on':''}">Class ${c}</button>`).join('')}</div>
   <label>Board<select id="o_board">${BOARDS.map(b=>`<option ${p.board===b?'selected':''}>${b}</option>`).join('')}</select></label>
@@ -185,8 +185,9 @@ function hint(){if(Q.h>=4||QNOHINT.includes(Q.mode))return;markAction();Q.h++;co
   else{const sim=SKM[p.skill]?gen(p.skill,p.d||1):VMM[p.skill]?genVM(p.skill):null;if(sim&&sim.text!==p.text){Q.sim=sim;t='Here is a worked example on a similar problem. Now you do the last step for yours.'}else t=p.hints[2]||p.hints[0]}
   Q.chatLog=1;logT('pip',`(hint ${Q.h}) ${t}`,false);render('quest');pipSay(t,'')}
 function showRep(){const p=Q.p;Q.rep=(Q.rep||0)+(Q.showRep?1:0);Q.repv=altRep(p);if(!Q.repv){pipSay('Try drawing it in the working space: make groups or a number line.','');return}Q.showRep=true;ev('represent',{kind:Q.repv.kind});logT('pip','(another way) '+Q.repv.say,false);if(Q.p.worked){render('quest');return}render('quest');pipSay(Q.repv.say,'')}
-function logT(who,x,isAI){S.tutor.push({t:Date.now(),q:(Q&&Q.p?Q.p.text:'').slice(0,90),who,x:String(x).slice(0,400),ai:!!isAI})}
-function addChat(who,x){Q.chat.push({who,x});const c=$('#chat');if(!c)return;const d=document.createElement('div');d.className='msg '+who;d.textContent=who==='pip'?tr(x):x;c.appendChild(d);c.scrollTop=c.scrollHeight}
+function logT(who,x,isAI){if(who==='kid')x=hidePrivate(x);S.tutor.push({t:Date.now(),q:(Q&&Q.p?Q.p.text:'').slice(0,90),who,x:String(x).slice(0,400),ai:!!isAI})}
+// off=true marks a blocked message (and Pip's reply to it): the child sees it, the AI never does
+function addChat(who,x,off){Q.chat.push({who,x,off:!!off});const c=$('#chat');if(!c)return;const d=document.createElement('div');d.className='msg '+who;d.textContent=who==='pip'?tr(x):x;c.appendChild(d);c.scrollTop=c.scrollHeight}
 function leaks(text,ans){const a=String(ans).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return new RegExp('(^|[^0-9./:])'+a+'($|[^0-9/:])','i').test(text.replace(/,/g,''))}
 function ruleReply(msg){const p=Q.p,m=msg.toLowerCase();
   if(!/[0-9]|math|add|plus|minus|take away|times|multipl|divid|share|fraction|half|quarter|clock|time|rupee|₹|shape|angle|carry|borrow|tens|ones|hundred|pattern|answer|number|sum|count|why|how do|how to|help|don'?t get|dont get|stuck|hint|another way|explain|understand|confus|not sure|what does|what is (this|that|the)|समझ|क्यों|मदद|कैसे|उत्तर|जवाब|संकेत|जोड़|घटा|गुणा|भाग/.test(m))return "Let's keep our minds on this problem! What do you notice in the question?";
@@ -194,8 +195,11 @@ function ruleReply(msg){const p=Q.p,m=msg.toLowerCase();
   if(/answer|उत्तर|जवाब/.test(m)&&!/how|कैसे/.test(m)){const h=p.hints[Math.min(Q.h,2)];return "I can't tell you the answer, but here is a clue: "+h}
   if(/why|क्यों/.test(m))return 'Good question! '+(p.hints[Math.min(Q.h,2)]);
   const h=p.hints[Math.min(Q.h,2)];if(Q.h<3){Q.h++;}return h}
-async function askPip(msg){msg=msg.trim().slice(0,200);if(!msg)return;markAction();addChat('kid',msg);logT('kid',msg);S.medals.curious=(S.medals.curious||0)+1;ev('ask',{len:msg.length});
-  const safe=safeIn(msg,'quest');if(safe){addChat('pip',safe);logT('pip',safe,false);save();return}
+// earlier chat that may go to the AI: no blocked messages, and nothing that adds up to a private detail (a phone number typed in two halves)
+function chatForAI(){const l=Q.chat.filter(c=>!c.off&&c.x!=='Thinking…').slice(-7);if(privateIn(l.filter(c=>c.who==='kid').map(c=>c.x).join(' ')))return '';
+  return l.slice(0,-1).map(c=>(c.who==='kid'?'Child: ':'Pip: ')+c.x).join('\n')}
+async function askPip(msg){msg=msg.trim().slice(0,200);if(!msg)return;markAction();const safe=safeIn(msg,'quest');addChat('kid',msg,safe);logT('kid',msg);S.medals.curious=(S.medals.curious||0)+1;ev('ask',{len:msg.length});
+  if(safe){addChat('pip',safe,true);logT('pip',safe,false);save();return}
   if(pipTurnsLeft()<=0){addChat('pip',PLAN_MSG);save();return}usePipTurn();
   const p=Q.p,cls=S.profile.cls;let reply=null,usedAI=false;
   if(SAMPLE&&!AIOFF){addChat('pip','Thinking…');const thinking=$('#chat').lastChild;
@@ -205,7 +209,7 @@ Correct answer (secret, never reveal): ${p.ans}
 Worked solution (for you only): ${p.why}
 Hints already shown: ${Q.h}
 Child's current answer: ${Q.sel||Q.input||'none'}`;
-    const hist=Q.chat.filter(c=>c.x!=='Thinking…').slice(-7,-1).map(c=>(c.who==='kid'?'Child: ':'Pip: ')+c.x).join('\n');
+    const hist=chatForAI();
     const conv=sys+(hist?'\n\nConversation so far:\n'+hist:'')+'\n\nChild says: '+msg+'\nReply as Pip:';
     reply=await ai(conv);thinking.remove();Q.chat.pop();
     if(reply){usedAI=true;const bad=leaks(reply,p.ans)||reply.length>320||!checkMath(reply).ok||!safeOut(reply);if(bad){aiStat(false);reply=ruleReply(msg);usedAI=false}else aiStat(true)}}

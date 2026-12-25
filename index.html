@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Maths Kingdom</title>
-<meta name="claude:search" content="A maths learning app for Classes 1 to 5 in English and Hindi that follows Indian school boards and Olympiad practice. Children play quests, mini-games and real-world missions on a kingdom map with a pet helper, use a homework helper and join live classes with tutors. Parents see reports and controls, and teachers get a class heatmap, homework and a smartboard. Like a tutoring marketplace combined with a game-based maths practice app.">
+<meta name="claude:search" content="A maths learning app for Classes 1 to 5 in English and Hindi that follows Indian school boards and Olympiad practice. Children play quests, mini-games and real-world missions on a kingdom map with a pet helper, watch video lessons and use a homework helper. Parents see reports and controls. A self-paced, game-based maths practice app.">
 <meta name="theme-color" content="#2f5bd3">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -241,6 +241,13 @@ body.bigt{font-size:20px}body.bigt button{min-height:54px;font-size:19px}
 <div id="toast" role="status" hidden></div>
 <script>
 {
+/* ---------- one switch: tutor, teacher and safety-desk screens ---------- */
+// false = self-paced app for children and parents. true = also show the staff screens. Then rebuild: python src/build.py
+const STAFF_SCREENS=false;
+const STAFF_VIEWS=['classes','tutors','tutor','book','sessions','call','tday','tbrief','tnotes','tavail','tprofile','tclass','thw','tgroups','tboard','treport','ops','opsai','opscontent','about'];
+const hiddenView=v=>!STAFF_SCREENS&&STAFF_VIEWS.includes(v);
+const hiddenRole=r=>!STAFF_SCREENS&&['tutor','teacher','ops'].includes(r);
+
 /* ---------- helpers ---------- */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -809,7 +816,9 @@ Object.assign(HI,{
  'See it step by step':'कदम-दर-कदम देखो','Quests at your level':'तुम्हारे स्तर की खोजें','Beat the clock on skills you have mastered':'पक्के कौशल पर घड़ी को हराओ',
  'Tap a village to play a quest.':'खोज खेलने के लिए किसी गाँव पर टैप करो।','Tap a village to watch a worked example first.':'पहले हल किया हुआ उदाहरण देखने के लिए किसी गाँव पर टैप करो।',
  'Challenge opens on villages that are mastered or almost mastered.':'चुनौती उन गाँवों में खुलती है जो पक्के या लगभग पक्के हैं।',
- 'Watch, then play':'देखो, फिर खेलो','Short lessons by our tutors for every skill on your map. Each one ends with a quest so you can try it yourself.':'तुम्हारे नक्शे के हर कौशल के लिए छोटे पाठ। हर पाठ के बाद एक खोज है, ताकि तुम खुद करके देखो।',
+ 'Watch, then play':'देखो, फिर खेलो','Short lessons for every skill on your map. Each one ends with a quest so you can try it yourself.':'तुम्हारे नक्शे के हर कौशल के लिए छोटे पाठ। हर पाठ के बाद एक खोज है, ताकि तुम खुद करके देखो।',
+ "These lessons are animated walkthroughs built from the app's worked examples, voiced by your device.":'ये पाठ ऐप के हल किए गए उदाहरणों से बने हैं और तुम्हारा डिवाइस इन्हें पढ़कर सुनाता है।',
+ 'Short lessons by our tutors for every skill on your map. Each one ends with a quest so you can try it yourself.':'तुम्हारे नक्शे के हर कौशल के लिए छोटे पाठ। हर पाठ के बाद एक खोज है, ताकि तुम खुद करके देखो।',
  "These lessons are animated walkthroughs built from the app's worked examples, voiced by your device. Recorded tutor videos can replace them skill by skill.":'ये पाठ ऐप के हल किए गए उदाहरणों से बने हैं और तुम्हारा डिवाइस इन्हें पढ़कर सुनाता है।',
  'Games and missions':'खेल और मिशन','Every game is maths practice that counts towards your skills. No timers unless you choose Challenge.':'हर खेल गणित का अभ्यास है जो तुम्हारे कौशल में गिना जाता है। चुनौती चुनो तभी घड़ी चलेगी।',
  'Number-line archery':'संख्या-रेखा तीरंदाज़ी','Fraction pizza shop':'भिन्न पिज़्ज़ा दुकान','Place-value bank':'स्थानीय मान बैंक','Shape builder':'आकृति बनाओ','Bazaar cashier':'बाज़ार का खजांची',
@@ -881,7 +890,8 @@ let S=DEF();
 const DEV=Math.random().toString(36).slice(2,9);
 const dayNo=(t=Date.now())=>{const o=new Date(t).getTimezoneOffset();return Math.floor((t-o*60000)/86400000)};
 const weekNo=(t=Date.now())=>Math.floor((dayNo(t)+3)/7);
-function merge(st){const d=DEF();const o=Object.assign(d,st||{});o.set=Object.assign(DEF().set,(st&&st.set)||{});o.wear=Object.assign(DEF().wear,(st&&st.wear)||{});o.set.a11y=Object.assign(DEF().set.a11y,(st&&st.set&&st.set.a11y)||{});return o}
+function merge(st){const d=DEF();const o=Object.assign(d,st||{});o.set=Object.assign(DEF().set,(st&&st.set)||{});o.wear=Object.assign(DEF().wear,(st&&st.wear)||{});o.set.a11y=Object.assign(DEF().set.a11y,(st&&st.set&&st.set.a11y)||{});
+  o.tutor=o.tutor.map(m=>m.who==='kid'?Object.assign({},m,{x:hidePrivate(m.x)}):m);return o}// also cleans logs saved by older versions
 function trim(){if(S.at.length>600)S.at=S.at.slice(-600);if(S.tutor.length>120)S.tutor=S.tutor.slice(-120);if(S.mocks.length>20)S.mocks=S.mocks.slice(-20);if(S.evlog.length>300)S.evlog=S.evlog.slice(-300);if(S.evq.length>500)S.evq=S.evq.slice(-500);if(S.hw.length>30)S.hw=S.hw.slice(-30);if(S.xray.length>30)S.xray=S.xray.slice(-30)}
 
 /* ---------- learning engine: Bayesian knowledge tracing + mastery rules ---------- */
@@ -1175,7 +1185,7 @@ function piiCheck(t){const s=String(t||'');const digits=s.replace(/[\s\-().+]/g,
   if(/(https?:\/\/|www\.|\.com\b|\.in\b|bit\.ly)/i.test(s))return 'a link';
   if(/\b(whats\s?app|insta(gram)?|snap(chat)?|facebook|telegram|discord|my number|phone number|call me|my address|where do you live|which school)\b/i.test(s))return 'contact or location details';
   return ''}
-function logFlag(o){F.flags=F.flags||[];F.flags.push(Object.assign({t:Date.now(),id:'f'+Date.now().toString(36)},o));if(F.flags.length>80)F.flags=F.flags.slice(-80);saveF()}
+function logFlag(o){F.flags=F.flags||[];F.flags.push(Object.assign({t:Date.now(),id:'f'+Date.now().toString(36)},o));while(F.flags.length>80){const i=F.flags.findIndex(f=>f.sev!=='high');F.flags.splice(Math.max(0,i),1)}saveF()}
 
 /* ---------- sanitise SVG pictures that arrive from another device in class ---------- */
 const SVG_OK=new Set(['svg','g','rect','circle','ellipse','line','polyline','polygon','path','text','tspan','title']);
@@ -1201,7 +1211,12 @@ const SAFE={
  hurt:/\b(someone (hits|hurts|touches) me|(he|she|they) (hit|hurt|touch)(es|s)? me|i am scared at home|bully|bullied|beats me)\b|मुझे मारत/i,
  rude:/\b(stupid|idiot|shut up|dumb|hate you)\b|बेवकूफ/i,
  adult:/\b(sex|porn|drugs?|alcohol|beer|gun|weapon|bomb)\b/i};
-function safeIn(msg,ctx){const pii=piiCheck(msg);const kid=S&&S.profile?S.profile.name:'';
+// a child's words that may hold private details: phone, email, link (also in Hindi digits), name, school or address
+const PRIVATE=/\b(my (full )?name is|my school('s name)? is|name of my school|i study (in|at) (?!(class|grade|std|the)\b)|i live (in|at|near|on)|my (house|flat|home) (is|number|no))\b|मेरा नाम|मेरा (नंबर|नम्बर|फ़ोन|फोन|मोबाइल|पता)|मेरा स्कूल|मेरे स्कूल का नाम|रहत[ाी] हू/i;
+function privateIn(t){const s=String(t||'').replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d));return piiCheck(s)||(PRIVATE.test(s)?'a name, school or address':'')}
+const HIDDEN_MSG='(message hidden: personal details)';
+const hidePrivate=t=>privateIn(t)?HIDDEN_MSG:String(t);
+function safeIn(msg,ctx){const pii=privateIn(msg);const kid=S&&S.profile?S.profile.name:'';
   if(SAFE.harm.test(msg)){logFlag({kind:'Pip chat: wellbeing',role:'child',why:'A message about wanting to hurt themselves. A grown-up should talk with the child today.',kid:ACTIVE,sev:'high'});
     return 'That sounds really hard, and you matter a lot. Please tell a grown-up you trust right now, like a parent or teacher. In India you can also call 1098 (Childline) any time.'}
   if(SAFE.hurt.test(msg)){logFlag({kind:'Pip chat: safety',role:'child',why:'The child wrote that someone is hurting or scaring them.',kid:ACTIVE,sev:'high'});
@@ -1282,7 +1297,7 @@ function setHash(v){if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)
 function vOnboard(){const p={};OCLS=3;return `<section class="onb">
  <div class="onb-art">${petSVG({stage:1,color:'blue',hat:'party'})}<h1>Welcome to Maths Kingdom</h1><p>Practise your school's maths through quests, with Pip as your helper.</p></div>
  <form id="onbf" class="card onb-form">
-  <h2>Add a child</h2><p class="mut">Only a nickname, class and board are stored. No ads, no chat with strangers. Tutors see the nickname only.</p>
+  <h2>Add a child</h2><p class="mut">Only a nickname, class and board are stored. No ads, no chat with strangers.${STAFF_SCREENS?' Tutors see the nickname only.':''}</p>
   <label>Child's nickname<input id="o_name" maxlength="16" value="${esc(p.name||'Aarav')}" autocomplete="off"></label>
   <div class="lab">Class</div><div class="seg" id="o_cls">${[1,2,3,4,5].map(c=>`<button type="button" data-act="ocls" data-arg="${c}" class="${(p.cls||3)===c?'on':''}">Class ${c}</button>`).join('')}</div>
   <label>Board<select id="o_board">${BOARDS.map(b=>`<option ${p.board===b?'selected':''}>${b}</option>`).join('')}</select></label>
@@ -1418,8 +1433,9 @@ function hint(){if(Q.h>=4||QNOHINT.includes(Q.mode))return;markAction();Q.h++;co
   else{const sim=SKM[p.skill]?gen(p.skill,p.d||1):VMM[p.skill]?genVM(p.skill):null;if(sim&&sim.text!==p.text){Q.sim=sim;t='Here is a worked example on a similar problem. Now you do the last step for yours.'}else t=p.hints[2]||p.hints[0]}
   Q.chatLog=1;logT('pip',`(hint ${Q.h}) ${t}`,false);render('quest');pipSay(t,'')}
 function showRep(){const p=Q.p;Q.rep=(Q.rep||0)+(Q.showRep?1:0);Q.repv=altRep(p);if(!Q.repv){pipSay('Try drawing it in the working space: make groups or a number line.','');return}Q.showRep=true;ev('represent',{kind:Q.repv.kind});logT('pip','(another way) '+Q.repv.say,false);if(Q.p.worked){render('quest');return}render('quest');pipSay(Q.repv.say,'')}
-function logT(who,x,isAI){S.tutor.push({t:Date.now(),q:(Q&&Q.p?Q.p.text:'').slice(0,90),who,x:String(x).slice(0,400),ai:!!isAI})}
-function addChat(who,x){Q.chat.push({who,x});const c=$('#chat');if(!c)return;const d=document.createElement('div');d.className='msg '+who;d.textContent=who==='pip'?tr(x):x;c.appendChild(d);c.scrollTop=c.scrollHeight}
+function logT(who,x,isAI){if(who==='kid')x=hidePrivate(x);S.tutor.push({t:Date.now(),q:(Q&&Q.p?Q.p.text:'').slice(0,90),who,x:String(x).slice(0,400),ai:!!isAI})}
+// off=true marks a blocked message (and Pip's reply to it): the child sees it, the AI never does
+function addChat(who,x,off){Q.chat.push({who,x,off:!!off});const c=$('#chat');if(!c)return;const d=document.createElement('div');d.className='msg '+who;d.textContent=who==='pip'?tr(x):x;c.appendChild(d);c.scrollTop=c.scrollHeight}
 function leaks(text,ans){const a=String(ans).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return new RegExp('(^|[^0-9./:])'+a+'($|[^0-9/:])','i').test(text.replace(/,/g,''))}
 function ruleReply(msg){const p=Q.p,m=msg.toLowerCase();
   if(!/[0-9]|math|add|plus|minus|take away|times|multipl|divid|share|fraction|half|quarter|clock|time|rupee|₹|shape|angle|carry|borrow|tens|ones|hundred|pattern|answer|number|sum|count|why|how do|how to|help|don'?t get|dont get|stuck|hint|another way|explain|understand|confus|not sure|what does|what is (this|that|the)|समझ|क्यों|मदद|कैसे|उत्तर|जवाब|संकेत|जोड़|घटा|गुणा|भाग/.test(m))return "Let's keep our minds on this problem! What do you notice in the question?";
@@ -1427,8 +1443,11 @@ function ruleReply(msg){const p=Q.p,m=msg.toLowerCase();
   if(/answer|उत्तर|जवाब/.test(m)&&!/how|कैसे/.test(m)){const h=p.hints[Math.min(Q.h,2)];return "I can't tell you the answer, but here is a clue: "+h}
   if(/why|क्यों/.test(m))return 'Good question! '+(p.hints[Math.min(Q.h,2)]);
   const h=p.hints[Math.min(Q.h,2)];if(Q.h<3){Q.h++;}return h}
-async function askPip(msg){msg=msg.trim().slice(0,200);if(!msg)return;markAction();addChat('kid',msg);logT('kid',msg);S.medals.curious=(S.medals.curious||0)+1;ev('ask',{len:msg.length});
-  const safe=safeIn(msg,'quest');if(safe){addChat('pip',safe);logT('pip',safe,false);save();return}
+// earlier chat that may go to the AI: no blocked messages, and nothing that adds up to a private detail (a phone number typed in two halves)
+function chatForAI(){const l=Q.chat.filter(c=>!c.off&&c.x!=='Thinking…').slice(-7);if(privateIn(l.filter(c=>c.who==='kid').map(c=>c.x).join(' ')))return '';
+  return l.slice(0,-1).map(c=>(c.who==='kid'?'Child: ':'Pip: ')+c.x).join('\n')}
+async function askPip(msg){msg=msg.trim().slice(0,200);if(!msg)return;markAction();const safe=safeIn(msg,'quest');addChat('kid',msg,safe);logT('kid',msg);S.medals.curious=(S.medals.curious||0)+1;ev('ask',{len:msg.length});
+  if(safe){addChat('pip',safe,true);logT('pip',safe,false);save();return}
   if(pipTurnsLeft()<=0){addChat('pip',PLAN_MSG);save();return}usePipTurn();
   const p=Q.p,cls=S.profile.cls;let reply=null,usedAI=false;
   if(SAMPLE&&!AIOFF){addChat('pip','Thinking…');const thinking=$('#chat').lastChild;
@@ -1438,7 +1457,7 @@ Correct answer (secret, never reveal): ${p.ans}
 Worked solution (for you only): ${p.why}
 Hints already shown: ${Q.h}
 Child's current answer: ${Q.sel||Q.input||'none'}`;
-    const hist=Q.chat.filter(c=>c.x!=='Thinking…').slice(-7,-1).map(c=>(c.who==='kid'?'Child: ':'Pip: ')+c.x).join('\n');
+    const hist=chatForAI();
     const conv=sys+(hist?'\n\nConversation so far:\n'+hist:'')+'\n\nChild says: '+msg+'\nReply as Pip:';
     reply=await ai(conv);thinking.remove();Q.chat.pop();
     if(reply){usedAI=true;const bad=leaks(reply,p.ans)||reply.length>320||!checkMath(reply).ok||!safeOut(reply);if(bad){aiStat(false);reply=ruleReply(msg);usedAI=false}else aiStat(true)}}
@@ -1524,7 +1543,7 @@ function vParent(){if(PPIN()&&!PARENT_OK)return `<section class="card center pin
    ${S.mocks.length?`<p class="mut small">Mock tests: ${S.mocks.slice(-4).map(m=>m.score+'/'+m.total).join(', ')}</p>`:''}</article>`:''}
   <article class="card"><h2>Focus and tiredness</h2><p class="mut small">Accuracy by minute within a session.</p>${fat.map((b,i)=>`<div class="srow"><span>${['0–5','5–10','10–15','15–20','20+'][i]} min</span><div class="bar"><i style="width:${b.n?b.c/b.n*100:0}%"></i></div><b>${b.n?pct(b.c/b.n):'–'}</b></div>`).join('')}
    <p>${drop>0?`Accuracy drops after about minute ${drop*5}. Shorter sessions may help.`:'No sign of tiredness so far.'}</p></article>
-  <article class="card"><h2>Pip's tutor log</h2><p class="mut small">Every conversation with Pip, so you can see what was asked.</p>${tut.length?`<div class="tlog">${tut.map(m=>`<p class="${m.who}"><b>${m.who==='kid'?esc(name):'Pip'}${m.ai?' (Claude)':''}:</b> ${esc(m.x)}</p>`).join('')}</div>`:'<p class="mut">No conversations yet.</p>'}</article>
+  <article class="card"><h2>Pip's tutor log</h2><p class="mut small">Every conversation with Pip, so you can see what was asked. Messages with personal details are hidden.</p>${tut.length?`<div class="tlog">${tut.map(m=>`<p class="${m.who}"><b>${m.who==='kid'?esc(name):'Pip'}${m.ai?' (Claude)':''}:</b> ${esc(m.x)}</p>`).join('')}</div>`:'<p class="mut">No conversations yet.</p>'}</article>
   <article class="card"><h2>Explain it at home</h2><p class="mut small">A two-minute script for explaining a concept to ${esc(name)}.</p>
    <div class="row-f"><select id="coachsk">${(I.stuck.length?I.stuck.map(x=>x.s):[]).concat(classSkills().filter(s=>!I.stuck.some(x=>x.s===s))).map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}</select><select id="coachlang"><option>English</option><option>Hindi</option><option>Marathi</option><option>Tamil</option><option>Bengali</option></select></div>
    <button data-act="coach">Get a script</button><div id="coachout" class="coach" aria-live="polite"></div></article>
@@ -1566,10 +1585,10 @@ let LP=null;
 function lessonMins(id){return Math.max(2,Math.round(lessonScript(id).sc.reduce((a,x)=>a+x.say.split(' ').length,0)/150*60/60+1))}
 function vLessons(){const cls=S.profile.cls,list=classSkills(cls);const r=recommend();const lands={};for(const s of list)(lands[s.st]=lands[s.st]||[]).push(s);
   const card=s=>{const w=(S.vid||{})[s.id];return `<button class="lcard" data-act="lesson" data-arg="${s.id}" style="--lc:${LANDS[s.st].c}"><span class="lthumb">${tutorSVG(lessonTutor(s),{cls:'tav sm'})}<i>▶</i></span><span><b>${esc(s.n)}</b><small>${esc(first(lessonTutor(s)))} · about ${lessonMins(s.id)} min${w&&w.done?' · watched':''}</small></span></button>`};
-  return `<section class="lhero"><div><p class="mut">Video lessons · Class ${cls}</p><h1>Watch, then play</h1><p>Short lessons by our tutors for every skill on your map. Each one ends with a quest so you can try it yourself.</p>
+  return `<section class="lhero"><div><p class="mut">Video lessons · Class ${cls}</p><h1>Watch, then play</h1><p>Short lessons ${STAFF_SCREENS?'by our tutors ':''}for every skill on your map. Each one ends with a quest so you can try it yourself.</p>
    <div class="btns"><button class="big" data-act="lesson" data-arg="${r.s.id}">Watch: ${esc(r.s.n)}</button></div></div>${tutorSVG(lessonTutor(r.s),{cls:'tav xl'})}</section>
    ${Object.entries(lands).map(([st,l])=>`<h2 class="sec">${esc(LANDS[st].n)}</h2><div class="lgrid">${l.map(card).join('')}</div>`).join('')}
-   <p class="mut small sec">These lessons are animated walkthroughs built from the app's worked examples, voiced by your device. Recorded tutor videos can replace them skill by skill.</p>`}
+   <p class="mut small sec">These lessons are animated walkthroughs built from the app's worked examples, voiced by your device.${STAFF_SCREENS?' Recorded tutor videos can replace them skill by skill.':''}</p>`}
 function vLesson(){if(!LP)return vLessons();const L=LP.L,x=L.sc[LP.i];const src=LESSON_SRC[L.id];
   const body=src?`<video src="${esc(src)}" controls playsinline class="lvid"></video>`:sceneHTML(L,x);
   return `<section class="lesson" style="--lc:${LANDS[L.s.st].c}"><div class="qtop"><button class="ghost sm" data-act="lclose">Back to lessons</button><b>${esc(L.s.n)}</b><span class="mut small">with ${esc(L.t.name)}</span></div>
@@ -1600,7 +1619,8 @@ let CALL=null,MSGN=0;const CALLID=Math.random().toString(36).slice(2,10);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const PENS=['#1d2340','#e0453a','#2f74e0','#1d8f4e'];
 function humanTutor(){return CALL&&Object.values(CALL.peers).some(p=>p.role==='tutor')}
-async function joinCall(id,role){const b=bk(id);if(!b)return;if(CALL)leaveCall(true);lessonStop();
+async function joinCall(id,role){if(!STAFF_SCREENS)return;// no class, camera or microphone while the staff screens are hidden
+  const b=bk(id);if(!b)return;if(CALL)leaveCall(true);lessonStop();
   const t=TM[b.tutor];CALL={b,role,name:role==='tutor'?t.name:role==='parent'?'Grown-up':kidName(b.kid),peers:{},strokes:[],prob:null,hint:0,ev:[],t0:Date.now(),mic:true,cam:true,sim:null,local:null,pc:null,seen:new Set(),pen:PENS[role==='tutor'?1:0],marks:{},done:false};
   if(role==='kid'&&b.kid!==ACTIVE)useKid(b.kid);
   b.joined=b.joined||{};b.joined[role]=b.joined[role]||Date.now();saveF();render('call');boardInit();
@@ -1765,26 +1785,26 @@ function callSummary(){const b=CALL.b,s=CALL.summary,t=TM[b.tutor];const hw=b.hw
 let ARG='',WHO='',TF={cls:0,lang:'',spec:'',type:'1:1'};
 function vWho(){if(!F.parent)return vSetup();
   if(WHO==='pin'||WHO==='addkid')return `<section class="card center pin"><h1>Grown-ups only</h1><p>Enter the parent PIN${F.demo?' (demo family: 1234)':''}.</p><form id="gpinf" class="row-f"><input id="gpin" inputmode="numeric" maxlength="4" aria-label="PIN" autocomplete="off"><button>Open</button></form><button class="ghost sm" data-act="whoback">Back</button></section>`;
-  if(WHO==='tutor')return `<section class="whosec"><h1>Tutor sign-in</h1><p class="mut">Demo accounts. Real tutors sign in with a phone code, and only after every safety check is done.</p>
+  if(WHO==='tutor'&&STAFF_SCREENS)return `<section class="whosec"><h1>Tutor sign-in</h1><p class="mut">Demo accounts. Real tutors sign in with a phone code, and only after every safety check is done.</p>
    <div class="tgrid">${TUTORS.map(t=>`<button class="ttile" data-act="tsign" data-arg="${t.id}" ${approved(t.id)?'':'disabled'}>${tutorSVG(t)}<b>${esc(t.name)}</b><small>${approved(t.id)?esc(t.spec.slice(0,2).join(', ')):'Checks pending: cannot teach yet'}</small></button>`).join('')}</div><button class="ghost" data-act="whoback">Back</button></section>`;
   return `<section class="whosec"><h1>Who's learning today?</h1><div class="wgrid">${F.kids.map(id=>{const k=KIDS[id];return `<button class="wtile" data-act="kidgo" data-arg="${id}">${petSVG({stage:Math.min(3,Object.keys(k.badges).length>=10?3:Object.keys(k.badges).length>=5?2:1),color:k.wear.color,hat:k.wear.hat,item:k.wear.item})}<b>${esc(k.profile.name)}</b><small>Class ${k.profile.cls} · ${esc(k.profile.board)}</small></button>`}).join('')}
     <button class="wtile add" data-act="addkid"><span class="plus">+</span><b>Add a child</b><small>Needs the parent PIN</small></button></div>
-   <div class="wrow"><button class="big" data-act="parentgo">Grown-ups</button><button class="ghost" data-act="tutorgo">I'm a tutor</button><button class="ghost" data-act="teachgo">I'm a teacher</button><button class="ghost sm" data-act="opsgo">Safety desk (platform team)</button></div><p class="center"><button class="linkish" data-act="go" data-arg="about">What this demo covers</button></p>
-   ${F.demo?'<p class="mut small center">This is the demo family with sample children, classes and tutors. The parent PIN is 1234.</p>':''}</section>`}
-function vSetup(){return `<section class="onb"><div class="onb-art">${petSVG({stage:1,color:'blue',hat:'party'})}<h1>Welcome to Maths Kingdom</h1><p>Quests for every school board, Pip the hint helper, video lessons and live classes with real tutors.</p></div>
+   <div class="wrow"><button class="big" data-act="parentgo">Grown-ups</button>${STAFF_SCREENS?`<button class="ghost" data-act="tutorgo">I'm a tutor</button><button class="ghost" data-act="teachgo">I'm a teacher</button><button class="ghost sm" data-act="opsgo">Safety desk (platform team)</button>`:''}</div>${STAFF_SCREENS?'<p class="center"><button class="linkish" data-act="go" data-arg="about">What this demo covers</button></p>':''}
+   ${F.demo?`<p class="mut small center">This is the demo family with sample children${STAFF_SCREENS?', classes and tutors':''}. The parent PIN is 1234.</p>`:''}</section>`}
+function vSetup(){return `<section class="onb"><div class="onb-art">${petSVG({stage:1,color:'blue',hat:'party'})}<h1>Welcome to Maths Kingdom</h1><p>Quests for every school board, Pip the hint helper${STAFF_SCREENS?', video lessons and live classes with real tutors':', games and video lessons'}.</p></div>
   <form id="setupf" class="card"><h2>Create your family account</h2><p class="mut small">In the live app a parent signs in with a phone code. Here everything is saved ${DBOK?'to your Claude account':'on this device'}.</p>
    <label>Your name (shown only to you)<input id="s_name" maxlength="30" autocomplete="off" placeholder="e.g. Max"></label>
    <label>Parent PIN (4 digits; children can't open grown-up areas without it)<input id="s_pin" inputmode="numeric" maxlength="4" required pattern="[0-9]{4}" placeholder="e.g. 2580"></label>
    <fieldset class="consent"><legend>Your consent</legend>
     <label class="row"><input type="checkbox" id="s_c1" required> I am the parent or guardian and agree that Maths Kingdom keeps my child's nickname, class, board and learning data to personalise practice.</label>
-    <label class="row"><input type="checkbox" id="s_c2" required> I understand that live classes are recorded for safety, kept for 30 days, and that I can watch any class.</label>
-    <p class="small mut">Tutors never see your name, phone, email, address or school. You can download or delete everything at any time.</p></fieldset>
+    ${STAFF_SCREENS?'<label class="row"><input type="checkbox" id="s_c2" required> I understand that live classes are recorded for safety, kept for 30 days, and that I can watch any class.</label>':''}
+    <p class="small mut">${STAFF_SCREENS?'Tutors never see your name, phone, email, address or school. ':''}You can download or delete everything at any time.</p></fieldset>
    <button class="big">Create family</button>
-   <p class="center mut small">or</p><button type="button" class="ghost" data-act="demofam">Explore the demo family</button><p class="mut small center">Two sample children, a finished class with notes and a class you can join right now.</p></form></section>`}
+   <p class="center mut small">or</p><button type="button" class="ghost" data-act="demofam">Explore the demo family</button><p class="mut small center">Two sample children${STAFF_SCREENS?', a finished class with notes and a class you can join right now':' with a week of practice'}.</p></form></section>`}
 
 /* ---------- child: my classes ---------- */
 function hwList(kid){const k=KIDS[kid];return F.bookings.filter(b=>b.kid===kid&&b.hw&&SKM[b.hw]&&b.status==='done').map(b=>{const after=b.start+b.dur*MIN;const n=k.at.filter(a=>a.s===b.hw&&a.t>after).length;return {b,s:SKM[b.hw],n,done:n>=10}})}
-function hwStrip(){const h=hwList(ACTIVE).filter(x=>!x.done)[0];const nx=upcoming(kidBookings(ACTIVE))[0];let o='';
+function hwStrip(){if(!STAFF_SCREENS)return '';const h=hwList(ACTIVE).filter(x=>!x.done)[0];const nx=upcoming(kidBookings(ACTIVE))[0];let o='';
   if(nx&&joinable(nx))o+=`<div class="strip live-strip"><b>Your class with ${esc(first(TM[nx.tutor]))} is open.</b> <button class="sm" data-act="join" data-arg="${nx.id}">Join class</button></div>`;
   if(h)o+=`<div class="strip"><b>Homework from ${esc(first(TM[h.b.tutor]))}:</b> ${esc(h.s.n)} (${Math.min(h.n,10)} of 10 problems) <button class="sm" data-act="play" data-arg="${h.s.id}">Play it</button></div>`;return o}
 function vClasses(){const list=kidBookings(ACTIVE);const up=upcoming(list),pa=past(list).slice(0,8),hw=hwList(ACTIVE);const nx=up[0];
@@ -1830,20 +1850,20 @@ function vSessions(){const all=F.bookings.slice();const up=upcoming(all),pa=past
    <h2 class="sec">Coming up</h2>${up.length?up.map(b=>{const t=TM[b.tutor];return `<article class="card srow2">${tutorSVG(t)}<div><b>${esc(kidName(b.kid))} with ${esc(t.name)}</b>${b.type==='group'?` · ${esc(GM[b.group].title)}`:''}<p>${esc(fmtT(b.start))} · ${b.dur} min · ${esc(SKM[b.skill].n)} · starts ${until(b.start)}</p>
      <div class="btns">${joinable(b)?`<button class="sm" data-act="watch" data-arg="${b.id}">Watch live</button>`:''}<button class="ghost sm" data-act="ccopy" data-arg="${b.id}">Copy details</button>${b.start-Date.now()>4*HOUR||b.demoNow?`<button class="ghost sm" data-act="bcancel" data-arg="${b.id}">Cancel</button>`:''}</div><div id="bc_${b.id}"></div></div></article>`}).join(''):'<p class="mut">Nothing booked.</p>'}
    <h2 class="sec">Past classes and recordings</h2>${pa.length?pa.map(pastCard).join(''):'<p class="mut">No classes yet.</p>'}
-   ${(F.flags||[]).length?`<h2 class="sec">Blocked messages</h2><p class="mut small">Messages the app stopped because they looked like contact details. Our safety team sees these too.</p><ul class="plain">${F.flags.slice(-10).reverse().map(f=>`<li>${esc(fmtT(f.t))} · ${esc(f.role==='kid'?kidName(f.kid):f.role==='tutor'?'Tutor':'Grown-up')} · looked like ${esc(f.why)}: “${esc(f.x)}”</li>`).join('')}</ul>`:''}`}
+   ${(F.flags||[]).length?`<h2 class="sec">Blocked messages</h2><p class="mut small">Messages the app stopped. ${LOCALNOTE()}</p><ul class="plain">${F.flags.slice(-10).reverse().map(f=>`<li>${esc(fmtT(f.t))} · ${esc(['kid','child'].includes(f.role)?(KIDS[f.kid]?kidName(f.kid):'Your child'):f.role==='tutor'?'Tutor':'Grown-up')} · ${f.x?`looked like ${esc(f.why)}: “${esc(f.x)}”`:esc(f.why)}</li>`).join('')}</ul>`:''}`}
 function pastCard(b){const t=TM[b.tutor],ev=b.ev||[],n=b.notes;return `<article class="card pastc"><div class="srow2">${tutorSVG(t)}<div><b>${esc(kidName(b.kid))} with ${esc(t.name)}</b><p class="mut">${esc(fmtT(b.start))} · ${b.status==='missed'?'missed':(b.dur_actual||b.dur)+' min'} · ${esc(SKM[b.skill].n)}${ev.length?` · ${ev.filter(e=>e.ok).length} of ${ev.length} problems right`:''}</p></div></div>
   ${n?`<dl class="notes"><dt>What we did</dt><dd>${esc(n.did)}</dd><dt>Went well</dt><dd>${esc(n.well)}</dd><dt>Practise next</dt><dd>${esc(n.next)}</dd></dl>${n.by==='demo'?'<p class="mut small">Written by the demo tutor simulation.</p>':''}`:b.status==='done'?'<p class="mut">The tutor has not added notes yet.</p>':''}
   ${b.hw&&SKM[b.hw]?`<p><b>Homework:</b> ${esc(SKM[b.hw].n)} · ${(()=>{const h=hwList(b.kid).find(x=>x.b===b);return h?Math.min(h.n,10)+' of 10 done':''})()}</p>`:''}
   <details><summary>Recording: board and chat</summary>${b.board&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.board)?`<img class="bshot" src="${b.board}" alt="Whiteboard at the end of the class">`:'<p class="mut small">No board picture.</p>'}
    <div class="tlog">${(b.chat||[]).map(m=>`<p><b>${esc(m.who==='kid'?kidName(b.kid):m.who==='tutor'?first(t):'Grown-up')}:</b> ${esc(m.x)}</p>`).join('')||'<p class="mut">No messages.</p>'}</div><p class="mut small">In the live app the full video recording is kept here for 30 days.</p></details>
   ${b.status==='done'?`<div class="btns rate"><span class="small">Rate this class:</span>${[1,2,3,4,5].map(r=>`<button class="ghost sm ${b.rating===r?'on':''}" data-act="brate" data-arg="${b.id}|${r}" aria-label="${r} of 5">${r}</button>`).join('')}<button class="ghost sm" data-act="concern" data-arg="${b.id}">Report a concern</button></div><div id="cc_${b.id}"></div>`:''}</article>`}
-function vFamily(){const p=F.parent;const c=p.consent;return `<h1 class="sec">Family</h1><div class="pgrid">
+function vFamily(){const p=F.parent;const c=p.consent&&(p.consent.rec||!STAFF_SCREENS)?p.consent:null;return `<h1 class="sec">Family</h1><div class="pgrid">
   <article class="card"><h2>Children</h2><ul class="plain">${F.kids.map(id=>{const k=KIDS[id].profile;return `<li class="krow"><b>${esc(k.name)}</b> · Class ${k.cls} · ${esc(k.board)} <button class="ghost sm" data-act="pkid" data-arg="${id}|parent">Dashboard</button><button class="ghost sm" data-act="kdel" data-arg="${id}">Delete</button></li>`}).join('')}</ul><div id="kdelc"></div><button data-act="addkid2">Add a child</button></article>
-  <article class="card"><h2>Consent and privacy</h2>${c?`<p>Consent given on ${esc(fmtT(c.at))}${c.rec?', including recorded live classes':''}.</p>`:`<p><b>Consent needed.</b> Please confirm before booking live classes.</p><form id="consf"><label class="row"><input type="checkbox" required id="cf1"> I am the parent or guardian and agree to the learning data being kept.</label><label class="row"><input type="checkbox" required id="cf2"> Live classes are recorded for safety and kept for 30 days.</label><button>Give consent</button></form>`}
-   <ul class="small"><li>Tutors see only a child's nickname, class, board and practice summary for their class.</li><li>Class chat blocks phone numbers, emails and links.</li><li>Children cannot book, pay or message tutors outside class.</li></ul>
+  <article class="card"><h2>Consent and privacy</h2>${c?`<p>Consent given on ${esc(fmtT(c.at))}${c.rec&&STAFF_SCREENS?', including recorded live classes':''}.</p>`:`<p><b>Consent needed.</b> Please confirm${STAFF_SCREENS?' before booking live classes':''}.</p><form id="consf"><label class="row"><input type="checkbox" required id="cf1"> I am the parent or guardian and agree to the learning data being kept.</label>${STAFF_SCREENS?'<label class="row"><input type="checkbox" required id="cf2"> Live classes are recorded for safety and kept for 30 days.</label>':''}<button>Give consent</button></form>`}
+   <ul class="small">${STAFF_SCREENS?"<li>Tutors see only a child's nickname, class, board and practice summary for their class.</li><li>Class chat blocks phone numbers, emails and links.</li><li>Children cannot book, pay or message tutors outside class.</li>":"<li>Pip stops messages with phone numbers, emails or links, and shows you an alert on the dashboard.</li><li>Children cannot buy anything or change these settings without the parent PIN.</li>"}</ul>
    <div class="btns"><button class="ghost sm" data-act="copyfam">Copy all family data</button><button class="ghost sm danger" data-act="famdel">Withdraw consent and delete everything</button></div><div id="famc"></div></article>
   <article class="card"><h2>Grown-up</h2><form id="famf"><label>Your name<input id="f_name" maxlength="30" value="${esc(p.name||'')}"></label><label>Parent PIN<input id="f_pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" value="${esc(p.pin||'')}"></label><button>Save</button></form></article>
-  <article class="card"><h2>About this build</h2><p class="small">${esc(syncMsg)}. ${F.demo?'This is the demo family: children, tutors, classes and prices are sample data. ':''}Payments, real tutors, phone sign-in and cross-device video need the live services listed in the build notes.</p><div class="btns">${F.demo?'':'<button class="ghost sm" data-act="demofam2">Replace with the demo family</button>'}</div></article></div>`}
+  <article class="card"><h2>About this build</h2><p class="small">${esc(syncMsg)}. ${F.demo?`This is the demo family: children${STAFF_SCREENS?', tutors, classes':''} and prices are sample data. `:''}Payments${STAFF_SCREENS?', real tutors, phone sign-in and cross-device video':' and phone sign-in'} need the live services listed in the build notes.</p><div class="btns">${F.demo?'':'<button class="ghost sm" data-act="demofam2">Replace with the demo family</button>'}</div></article></div>`}
 
 /* ---------- tutor desk ---------- */
 function vTDay(){const t=TM[TUTOR_ID];if(!t)return vWho();sweep();const mine=tutorBookings(t.id);const up=upcoming(mine),todo=past(mine).filter(b=>b.status==='done'&&!b.notes),pa=past(mine).filter(b=>b.notes).slice(0,5);
@@ -1984,7 +2004,7 @@ function vHelper(){const th=teacherHW();const photo=S.set.notebook;const xr=canU
    <div class="nbrow">${NB.map(n=>`<button class="nbpick" data-act="nbpick" data-arg="${n.id}">${nbSVG(n)}<small>${esc(n.title)} (sample)</small></button>`).join('')}</div>
    <form id="xrf" class="row-f"><label>The sum<input id="xq" maxlength="20" placeholder="47 + 38" autocomplete="off"></label><label>Your answer<input id="xa" maxlength="10" placeholder="715" autocomplete="off"></label><button>X-ray it</button></form>
    ${photo?`<label class="filebtn">Photo of a notebook page (demo)<input type="file" accept="image/*" id="xphoto"></label>`:''}<div id="xout" aria-live="polite"></div>`:'<p class="mut">Notebook X-ray is switched off. A grown-up can turn it on.</p>'}</article></div>`}
-function teacherHW(){const T=lsGet('mk2_teacher');if(!T||!F.classCode||F.classCode!==T.code||S.profile.cls!==T.cls)return [];return T.hw.map(h=>({teacher:T.teacher,skill:h.skill,n:h.n,due:h.due,done:S.at.filter(a=>a.s===h.skill&&a.t>h.t).length>=h.n})).filter(x=>Date.now()-x.due<3*86400000)}
+function teacherHW(){if(!STAFF_SCREENS)return [];const T=lsGet('mk2_teacher');if(!T||!F.classCode||F.classCode!==T.code||S.profile.cls!==T.cls)return [];return T.hw.map(h=>({teacher:T.teacher,skill:h.skill,n:h.n,due:h.due,done:S.at.filter(a=>a.s===h.skill&&a.t>h.t).length>=h.n})).filter(x=>Date.now()-x.due<3*86400000)}
 function vLeague(){if(!S.set.league)return `<h2 class="sec">League</h2><p class="mut">Leagues are off. A grown-up can turn them on. Leagues compare mastery points with 11 children in your class, never time played.</p>`;
   const L=league();return `<h2 class="sec">My league this week</h2><p class="mut">12 children in Class ${S.profile.cls}. Points come from new mastery, not from playing longer. The league starts fresh every week.</p>
   <ol class="league">${L.all.map((m,i)=>`<li class="${m.you?'you':''}"><b>${i+1}</b><span>${m.you?esc(m.n)+' (you)':esc(m.n)}</span><em>${m.pts} mastery points</em></li>`).join('')}</ol><p class="small">${L.rank<=3?'You are in the top three, which earns a season trophy if it holds.':'Master a new skill to earn 20 points.'} ${L.days} day${L.days>1?'s':''} left. Other names are sample children.</p>`}
@@ -2031,8 +2051,8 @@ function vGrand(){const name=S.profile.name;const wk=Object.entries(S.badges).fi
 const NOTICE={en:['We collect only a nickname, class, board and how your child answers maths problems.','We use it only to choose the next problem, to show you progress and to improve our lessons. No ads, no tracking, no selling of data.','Pip uses an AI model to give hints. Children cannot share personal details with it; such messages are blocked and shown to you.','You can download, correct or delete everything at any time, and withdraw consent.','If a data breach ever happens, we tell you and the Data Protection Board of India without delay.'],
  hi:['हम केवल उपनाम, कक्षा, बोर्ड और गणित के सवालों के उत्तर लेते हैं।','इसका उपयोग केवल अगला सवाल चुनने, आपको प्रगति दिखाने और पाठ बेहतर करने में होता है। न विज्ञापन, न ट्रैकिंग, न डेटा की बिक्री।','पिप संकेत देने के लिए एक एआई मॉडल का उपयोग करता है। बच्चे उसके साथ निजी जानकारी साझा नहीं कर सकते; ऐसे संदेश रोके जाते हैं और आपको दिखाए जाते हैं।','आप कभी भी सब कुछ डाउनलोड, सुधार या हटा सकते हैं और सहमति वापस ले सकते हैं।','अगर कभी डेटा उल्लंघन होता है, तो हम आपको और भारत के डेटा संरक्षण बोर्ड को बिना देरी बताते हैं।']};
 let NLANG='en',OTP=null;
-function purposes(){return Object.assign({learn:true,ai:true,rec:true,photo:false,research:false},F.purposes||{})}
-function vPrivacy(){const v=F.verify;const pu=purposes();const P=[['learn','Learning progress and the parent dashboard','Needed for the app to work',true],['ai','Pip hints with an AI model (Claude)','Personal details are blocked before anything is sent'],['rec','Recorded live classes for safety (kept 30 days)','Needed to book live classes'],['photo','Notebook photos','Also needs the per-child setting'],['research','Anonymised data to improve lessons','Off unless you turn it on']];
+function purposes(){return Object.assign({learn:true,ai:true,rec:!!(F.parent&&F.parent.consent&&F.parent.consent.rec),photo:false,research:false},F.purposes||{})}
+function vPrivacy(){const v=F.verify;const pu=purposes();const P=[['learn','Learning progress and the parent dashboard','Needed for the app to work',true],['ai','Pip hints with an AI model (Claude)','Personal details are blocked before anything is sent'],['rec','Recorded live classes for safety (kept 30 days)','Needed to book live classes'],['photo','Notebook photos','Also needs the per-child setting'],['research','Anonymised data to improve lessons','Off unless you turn it on']].filter(x=>x[0]!=='rec'||STAFF_SCREENS);const notes=(F.concerns||[]).filter(c=>c.from==='Parent (privacy page)').slice(-10).reverse();
   return `<h1 class="sec">Privacy and consent</h1><p class="mut">Built for India's Digital Personal Data Protection Act and Rules. In this demo nothing leaves this device except the copy saved in your Claude account.</p><div class="pgrid">
   <article class="card"><h2>Verified parent</h2>${v?`<p><b>Verified</b> by ${esc(v.method)} on ${esc(fmtT(v.at))}.</p><p class="mut small">Simulated. No identity check really happened and nothing was sent.</p>`:`<p>Verifiable parental consent means checking that a real adult gives consent. Choose a method (both are simulated here):</p>
    ${OTP?`<form id="otpf" class="row-f"><label>Code sent to your phone<input id="otpin" inputmode="numeric" maxlength="6" autocomplete="off"></label><button>Verify</button></form><p class="mut small">Demo code: ${OTP}. A real service would send it by SMS.</p>`:`<div class="btns"><button class="sm" data-act="otp">Phone code (simulated)</button><button class="ghost sm" data-act="digi">DigiLocker age check (simulated)</button></div>`}`}</article>
@@ -2040,8 +2060,8 @@ function vPrivacy(){const v=F.verify;const pu=purposes();const P=[['learn','Lear
   <article class="card"><h2>Privacy notice</h2><div class="seg sm"><button class="${NLANG==='en'?'on':''}" data-act="nlang" data-arg="en">English</button><button class="${NLANG==='hi'?'on':''}" data-act="nlang" data-arg="hi">हिंदी</button></div><ul class="plain" lang="${NLANG}">${NOTICE[NLANG].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></article>
   <article class="card"><h2>Consent receipts</h2>${(F.clog||[]).length?`<ul class="plain small">${F.clog.slice(-8).reverse().map(c=>`<li>${esc(fmtT(c.t))}: ${esc(c.what)} <span class="mut">(notice ${esc(c.ver)}, ${esc(c.lang||'en')})</span></li>`).join('')}</ul>`:'<p class="mut">Receipts appear when you give or change consent.</p>'}</article>
   <article class="card"><h2>Your rights</h2><ul class="plain"><li><b>See and download:</b> <button class="ghost sm" data-act="famfile">Download all family data</button></li><li><b>Correct:</b> change nicknames, class and board in each child's Controls.</li><li><b>Erase or withdraw consent:</b> <button class="ghost sm" data-act="go" data-arg="family">Go to Family</button></li></ul>
-   <p class="mut small">Kept only while the account is open. Class recordings are deleted after 30 days. The live service would store data in India; refunds and cancellations are on the Plans page.</p></article>
-  <article class="card"><h2>Child safety officer</h2><p class="mut small">Tell the child safety team about anything that worried you (demo: it goes to the Safety desk on this device).</p><form id="cso" class="ctl"><textarea id="csotx" rows="3" maxlength="400" required></textarea><button class="sm">Send to the safety team</button></form></article>
+   <p class="mut small">Kept only while the account is open. ${STAFF_SCREENS?'Class recordings are deleted after 30 days. ':''}The live service would store data in India; refunds and cancellations are on the Plans page.</p></article>
+  <article class="card"><h2>My safety notes</h2><p class="mut small">Write down anything that worried you. ${LOCALNOTE()} If a child needs help now, call 1098 (Childline).</p><form id="cso" class="ctl"><textarea id="csotx" rows="3" maxlength="400" required aria-label="Safety note"></textarea><button class="sm">Save note</button></form>${notes.length?`<ul class="plain small" id="snotes">${notes.map(c=>`<li>${esc(fmtT(c.t))}: ${esc(c.x)}</li>`).join('')}</ul>`:''}</article>
   <article class="card"><h2>Accessibility</h2><p>Large tap targets, read-aloud on every problem, colour-blind-safe colours, a dyslexia-friendly font and Hindi. Turn them on per child in the dashboard's More controls.</p></article></div>`}
 // plans and pricing (demo: no money moves)
 const RIVALS=[['PW School Prep','₹2,500/yr'],['Curious Junior','₹33,999/yr'],['Vedantu','₹40,100/yr'],['Bhanzu','about ₹40,000/yr'],['Cuemath','₹63,000 to 83,000 + GST'],['SplashLearn','about $90/yr']];
@@ -2051,7 +2071,7 @@ function vPlans(){const cur=planOf();const kids=F.kids.length;const fam=Math.max
   return `<h1 class="sec">Plans</h1><p class="mut">Demo: switching plans here never takes money. ${F.demo?'The demo family starts on Pro so you can see everything.':''}</p>
   <div class="seg sm"><button class="${BILL==='year'?'on':''}" data-act="bill" data-arg="year">Yearly</button><button class="${BILL==='month'?'on':''}" data-act="bill" data-arg="month">Monthly</button></div>
   <div class="plans">${Object.entries(PLANS).map(([k,p])=>`<article class="card plan ${cur===k?'cur':''}"><h2>${p.n}</h2><p class="price">${p.y?`₹${(BILL==='year'?p.y:p.m).toLocaleString('en-IN')}<small>/${BILL==='year'?'year':'month'}</small>`:'₹0'}</p><ul class="plain">${feat[k].map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${cur===k?'<p class="tag">Your plan</p>':`<button class="${k==='plus'?'':'ghost'} sm" data-act="plan" data-arg="${k}">Switch to ${p.n} (demo)</button>`}</article>`).join('')}</div>
-  <div class="pgrid"><article class="card"><h2>Add-ons</h2><ul class="plain"><li><b>Family add-on:</b> ₹1,000 a year for each extra child. You have ${kids} child${kids===1?'':'ren'}${fam&&cur!=='free'?`, so ₹${(fam*1000).toLocaleString('en-IN')} a year extra`:''}.</li><li><b>Olympiad crash pack:</b> ₹999 once. ${F.pack?'Unlocked (demo).':`<button class="ghost sm" data-act="pack">Unlock (demo)</button>`}</li><li><b>Schools:</b> ₹300 to ₹800 per student per year. Teachers use it free.</li></ul></article>
+  <div class="pgrid"><article class="card"><h2>Add-ons</h2><ul class="plain"><li><b>Family add-on:</b> ₹1,000 a year for each extra child. You have ${kids} child${kids===1?'':'ren'}${fam&&cur!=='free'?`, so ₹${(fam*1000).toLocaleString('en-IN')} a year extra`:''}.</li><li><b>Olympiad crash pack:</b> ₹999 once. ${F.pack?'Unlocked (demo).':`<button class="ghost sm" data-act="pack">Unlock (demo)</button>`}</li>${STAFF_SCREENS?'<li><b>Schools:</b> ₹300 to ₹800 per student per year. Teachers use it free.</li>':''}</ul></article>
    <article class="card"><h2>Fair billing</h2><ul class="plain small"><li>No hidden auto-renewals. With UPI Autopay you get a reminder before every debit, for example: “₹${PLANS[cur==='free'?'plus':cur].y.toLocaleString('en-IN')} will be debited on ${esc(new Date(Date.now()+20*86400000).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))} for your Maths Kingdom plan. Cancel any time in the app.”</li><li>Cancel any time from this page. Full refund within 7 days of a payment.</li><li>No ads, no in-app purchases for children, no loot boxes.</li></ul>${(F.bills||[]).length?`<h3>Plan changes</h3><ul class="plain small">${F.bills.slice(-5).reverse().map(b=>`<li>${esc(fmtT(b.t))}: ${esc(b.what)}</li>`).join('')}</ul>`:''}</article>
    <article class="card wide"><h2>How the price compares</h2><p class="mut small">Prices as listed in the build plan; not checked again here.</p><table class="tbl"><tbody><tr><th>Maths Kingdom Plus / Pro</th><td>₹2,999 / ₹5,999 a year</td></tr>${RIVALS.map(([n,p])=>`<tr><th>${esc(n)}</th><td>${esc(p)}</td></tr>`).join('')}</tbody></table></article></div>`}
 // syllabus: board overlays, Olympiads, mental maths, phase 3
@@ -2140,18 +2160,28 @@ const NAVS={kid:[['map','Map'],['lessons','Lessons'],['games','Games'],['helper'
 const VROLE={map:'kid',lessons:'kid',lesson:'kid',oly:'kid',classes:'kid',home:'kid',trophy:'kid',quest:'kid',summary:'kid',sleep:'kid',games:'kid',game:'kid',helper:'kid',parent:'parent',tutors:'parent',tutor:'parent',book:'parent',sessions:'parent',family:'parent',onboard:'parent',grand:'parent',syllabus:'parent',privacy:'parent',plans:'parent',tday:'tutor',tbrief:'tutor',tnotes:'tutor',tavail:'tutor',tprofile:'tutor',ops:'ops',opsai:'ops',opscontent:'ops',tclass:'teacher',thw:'teacher',tgroups:'teacher',tboard:'teacher',treport:'teacher',who:'',call:'',about:''};
 const NEEDKID=['parent','tutors','tutor','book','map','lessons','lesson','oly','classes','home','trophy','games','game','helper','grand','syllabus'];
 const VFN={who:vWho,onboard:vOnboard,map:()=>hwStrip()+teacherStrip()+vMap(),lessons:vLessons,lesson:vLesson,oly:()=>vOly()+olyMore(),classes:vClasses,home:vHome,trophy:()=>vTrophy()+vLeague(),quest:vQuest,summary:vSummary,sleep:vSleep,games:vGames,game:()=>G?vGame():vGames(),helper:vHelper,
- parent:()=>kidChips('parent')+parentFull(),tutors:vTutors,tutor:vTutorPage,book:vBook,sessions:vSessions,family:vFamily,tday:vTDay,tbrief:vTBrief,tnotes:vTNotes,tavail:vTAvail,tprofile:vTProfile,ops:vOps,call:vCall,
+ parent:()=>alertCard()+kidChips('parent')+parentFull(),tutors:vTutors,tutor:vTutorPage,book:vBook,sessions:vSessions,family:vFamily,tday:vTDay,tbrief:vTBrief,tnotes:vTNotes,tavail:vTAvail,tprofile:vTProfile,ops:vOps,call:vCall,
  grand:vGrand,syllabus:()=>kidChips('syllabus')+vSyllabus(),privacy:vPrivacy,plans:vPlans,opsai:vOpsAI,opscontent:vOpsContent,tclass:vTClass,thw:vTHw,tgroups:vTGroups,tboard:vTBoard,treport:vTReport,about:vCover};
 const HASHV=['map','lessons','oly','classes','home','trophy','games','helper','parent','syllabus','tutors','sessions','family','privacy','plans','tday','tavail','tprofile','ops','opsai','opscontent','tclass','thw','tgroups','tboard','treport','about','who'];
 function teacherStrip(){return teacherHW().filter(x=>!x.done).map(x=>`<div class="strip"><b>Homework from ${esc(x.teacher)}:</b> ${esc(skillName(x.skill))}, ${x.n} questions <button class="sm" data-act="play" data-arg="${x.skill}">Do it now</button></div>`).join('')}
+// messages Pip stopped: always at the top of the dashboard, on every plan
+function alertCard(){const l=(F.flags||[]).filter(f=>f.kind!=='Problem report').slice().reverse();if(!PARENT_OK||!l.length)return '';const hi=l.filter(f=>f.sev==='high'),lo=l.filter(f=>f.sev!=='high').slice(0,10);
+  const row=f=>`<li><b>${esc(KIDS[f.kid]?kidName(f.kid):'Your child')}</b> · ${esc(fmtT(f.t))}<br>${esc(f.kind==='chat'?'A class message was stopped because it looked like '+f.why+'.':f.why)}</li>`;
+  return `<section class="card" id="alerts"><h2>${hi.length?'Please read: safety alert':'Messages Pip stopped'}</h2>${hi.length?`<ul class="plain">${hi.map(row).join('')}</ul><p>Please talk with your child today. For help, you can call 1098 (Childline) any time.</p>`:''}
+   ${lo.length?`<details ${hi.length?'':'open'}><summary>Other messages Pip stopped (${lo.length})</summary><ul class="plain small">${lo.map(row).join('')}</ul></details>`:''}
+   <p class="mut small">${LOCALNOTE()}</p></section>`}
+const LOCALNOTE=()=>`Saved ${DBOK?'on this device and in your Claude account':'on this device'} only. It is not sent to a safety team, and nobody else is watching.`;
 function parentFull(){const nx=upcoming(kidBookings(ACTIVE))[0],last=past(kidBookings(ACTIVE)).find(b=>b.notes);const lw=Object.entries(S.vid||{}).filter(([id])=>SKM[id]).sort((a,b)=>b[1].t-a[1].t);
-  const card=`<article class="card wide"><h2>Live classes and video lessons</h2><div class="lc3"><div><h3>Next class</h3>${nx?`<p><b>${esc(fmtDay(nx.start))} ${esc(fmtH(nx.start))}</b> with ${esc(TM[nx.tutor].name)} · ${esc(SKM[nx.skill].n)}</p>${joinable(nx)?`<button class="sm" data-act="watch" data-arg="${nx.id}">Watch live</button>`:''}`:`<p class="mut">None booked.</p><button class="sm" data-act="go" data-arg="tutors">Find a tutor</button>`}</div>
-   <div><h3>Last tutor note</h3>${last?`<p>${esc(last.notes.next)}</p><p class="mut small">${esc(TM[last.tutor].name)}, ${esc(fmtDay(last.start))}</p>`:'<p class="mut">No classes yet.</p>'}</div>
+  const live=!STAFF_SCREENS?'':`<div><h3>Next class</h3>${nx?`<p><b>${esc(fmtDay(nx.start))} ${esc(fmtH(nx.start))}</b> with ${esc(TM[nx.tutor].name)} · ${esc(SKM[nx.skill].n)}</p>${joinable(nx)?`<button class="sm" data-act="watch" data-arg="${nx.id}">Watch live</button>`:''}`:`<p class="mut">None booked.</p><button class="sm" data-act="go" data-arg="tutors">Find a tutor</button>`}</div>
+   <div><h3>Last tutor note</h3>${last?`<p>${esc(last.notes.next)}</p><p class="mut small">${esc(TM[last.tutor].name)}, ${esc(fmtDay(last.start))}</p>`:'<p class="mut">No classes yet.</p>'}</div>`;
+  const card=`<article class="card wide"><h2>${STAFF_SCREENS?'Live classes and video lessons':'Video lessons'}</h2><div class="lc3">${live}
    <div><h3>Lessons watched</h3>${lw.length?`<p>${lw.slice(0,3).map(([id,v])=>esc(SKM[id].n)+(v.done?'':' (part)')).join(', ')}</p><p class="mut small">${lw.length} lesson${lw.length>1?'s':''} in total</p>`:'<p class="mut">None yet.</p>'}</div></div></article>`;
   const h=vParent();if(!h.includes('<div class="pgrid">'))return h;if(!canUse('dashboard'))return parentBasic(h);return h.replace('<div class="pgrid">','<div class="pgrid">'+card).replace(/<\/div>\s*$/,parentMore()+ccCard()+'</div>')}
 function parentBasic(h){const i=h.indexOf('<div class="pgrid">');const I=insights();return h.slice(0,i)+`<div class="pgrid"><article class="card wide"><h2>This week</h2><p>${esc(I.report[0]||'The summary appears after the first quest.')}</p><p class="mut">The free plan shows a basic summary. The full dashboard, weekly report and controls for leagues, languages and photos are in Plus and Pro.</p><button class="sm" data-act="go" data-arg="plans">See plans</button></article></div>`}
-function ccCard(){const T=TT();return `<article class="card"><h2>School class link</h2>${F.classCode?`<p>Linked to <b>${esc(T.name)}</b> (${esc(T.teacher)}). Teacher homework shows on ${esc(S.profile.name)}'s map.</p>`:`<p class="mut small">Type the class code from the teacher. Demo code: ${esc(T.code)}.</p><form id="ccf" class="row-f"><input id="ccin" maxlength="14" placeholder="MK-3B-2741" autocomplete="off"><button class="sm">Link</button></form>`}</article>`}
+function ccCard(){if(!STAFF_SCREENS)return '';const T=TT();return `<article class="card"><h2>School class link</h2>${F.classCode?`<p>Linked to <b>${esc(T.name)}</b> (${esc(T.teacher)}). Teacher homework shows on ${esc(S.profile.name)}'s map.</p>`:`<p class="mut small">Type the class code from the teacher. Demo code: ${esc(T.code)}.</p><form id="ccf" class="row-f"><input id="ccin" maxlength="14" placeholder="MK-3B-2741" autocomplete="off"><button class="sm">Link</button></form>`}</article>`}
 function render(v){if(v)VIEW=v;
+  if(hiddenRole(ROLE)){ROLE='';PARENT_OK=false;WHO='';saveLocal()}// a device last used by a tutor or teacher starts at the first screen
+  if(hiddenView(VIEW))VIEW=home();// old bookmarks and links land on the map, the dashboard or the first screen
   if(!F.parent&&VIEW!=='about')VIEW='who';
   let need=VROLE[VIEW];if(need===undefined){VIEW='who';need=''}
   if(need&&(need!==ROLE||((need==='parent'||need==='ops')&&!PARENT_OK))){VIEW='who';need=''}
@@ -2160,7 +2190,7 @@ function render(v){if(v)VIEW=v;
   if(VIEW!=='lesson')lessonStop();
   document.body.dataset.view=VIEW;document.body.dataset.role=ROLE;
   const nav=$('#nav');const items=NAVS[ROLE]||[];nav.hidden=!items.length||['quest','onboard','call','lesson','who','game','about'].includes(VIEW);
-  nav.innerHTML=items.filter(([k])=>k!=='oly'||S.set.olymp).map(([k,n])=>`<a href="#${k}" class="${VIEW===k?'on':''}" ${VIEW===k?'aria-current="page"':''}>${n}</a>`).join('');
+  nav.innerHTML=items.filter(([k])=>!hiddenView(k)&&(k!=='oly'||S.set.olymp)).map(([k,n])=>`<a href="#${k}" class="${VIEW===k?'on':''}" ${VIEW===k?'aria-current="page"':''}>${n}</a>`).join('');
   $('#starn').textContent=S.profile?(S.stars-S.spent):0;$('#starbox').hidden=!(ROLE==='kid'&&S.profile);
   const wb=$('#whoBtn');wb.hidden=VIEW==='who'||VIEW==='call'||!F.parent;wb.textContent=ROLE==='teacher'?'Teacher · switch':ROLE==='kid'&&S.profile?`${S.profile.name} · switch`:ROLE==='tutor'&&TM[TUTOR_ID]?`${first(TM[TUTOR_ID])} · switch`:ROLE==='parent'?'Grown-up · switch':'Switch';
   $('#main').innerHTML=(VFN[VIEW]||vWho)();
@@ -2278,15 +2308,15 @@ Object.assign(ACT,{
  vetok(id){F.vet[id]=Object.assign({},F.vet[id],{ok:1});saveF();render();toast(`${TM[id].name} can now teach`)}});
 document.addEventListener('change',e=>{const id=e.target.id;if(!id||!id.startsWith('tf_'))return;if(id==='tf_cls')TF.cls=+e.target.value;if(id==='tf_lang')TF.lang=e.target.value;if(id==='tf_spec')TF.spec=e.target.value;render('tutors')});
 document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();const v=s=>{const el=$(s);return el?el.value.trim():''};
-  if(f.id==='setupf'){const pin=v('#s_pin').replace(/\D/g,'');if(pin.length!==4){toast('Please choose a 4-digit PIN');return}F=FDEF();KIDS={};F.parent={name:v('#s_name').slice(0,30),pin,consent:{at:Date.now(),ver:'2026-12',rec:true},made:Date.now()};saveF();ROLE='parent';PARENT_OK=true;saveLocal();render('onboard');toast('Family created. Now add your child.')}
+  if(f.id==='setupf'){const pin=v('#s_pin').replace(/\D/g,'');if(pin.length!==4){toast('Please choose a 4-digit PIN');return}F=FDEF();KIDS={};F.parent={name:v('#s_name').slice(0,30),pin,consent:{at:Date.now(),ver:'2026-12',rec:STAFF_SCREENS},made:Date.now()};saveF();ROLE='parent';PARENT_OK=true;saveLocal();render('onboard');toast('Family created. Now add your child.')}
   else if(f.id==='gpinf'){if(v('#gpin')!==PPIN()){toast('That PIN did not match');$('#gpin').value='';return}PARENT_OK=true;const w=WHO;WHO='';
     if(w==='addkid'){ROLE='parent';saveLocal();render('onboard')}else if(WHOGO==='ops'){ROLE='ops';saveLocal();render('ops')}else{ROLE='parent';saveLocal();render(F.kids.length?'parent':'onboard')}}
   else if(f.id==='bookf'){const kid=v('#b_kid')||ACTIVE;const note=v('#b_note').slice(0,200);const bad=piiCheck(note);if(bad){toast(`Please remove ${bad} from the note`);return}
-    if(!F.parent.consent){toast('Please give consent in Family first');render('family');return}const t=TM[BK.tutor],g=BK.group?GM[BK.group]:null;
+    if(!F.parent.consent||!F.parent.consent.rec){toast('Please give consent in Family first');render('family');return}const t=TM[BK.tutor],g=BK.group?GM[BK.group]:null;
     if(!g&&!BK.demoNow&&busy(t.id,BK.start,BK.dur||30)){toast('That time was just taken. Please pick another.');ARG=t.id;render('tutor');return}
     const dur=g?g.dur:(BK.dur||30);const b=makeBooking({type:g?'group':'1:1',group:g?g.id:'',tutor:t.id,kid,start:BK.demoNow?demoSlot():BK.start,dur,skill:g?g.skill:(v('#b_sk')||focusFor(kid).id),note,price:BK.demoNow?0:g?g.fee:dur===45?Math.round(t.fee*1.4):t.fee,demoNow:!!BK.demoNow,consent:{rec:true,at:Date.now()}});
     useKid(kid);render('sessions');toast(`Booked: ${kidName(kid)} with ${first(t)}, ${fmtDay(b.start)} ${fmtH(b.start)}`)}
-  else if(f.id==='consf'){F.parent.consent={at:Date.now(),ver:'2026-12',rec:true};saveF();render();toast('Thank you. Consent saved.')}
+  else if(f.id==='consf'){F.parent.consent={at:Date.now(),ver:'2026-12',rec:STAFF_SCREENS};saveF();render();toast('Thank you. Consent saved.')}
   else if(f.id==='famf'){const pin=v('#f_pin').replace(/\D/g,'');F.parent.name=v('#f_name').slice(0,30);if(pin.length===4)F.parent.pin=pin;saveF();toast('Saved')}
   else if(f.id==='tnotef'){const b=bk(ARG);const n={did:v('#n_did'),well:v('#n_well'),next:v('#n_next')};for(const x of Object.values(n)){const bad=piiCheck(x);if(bad){toast(`Notes can't include ${bad}`);return}}
     b.notes=Object.assign(n,{by:TUTOR_ID,at:Date.now()});b.hw=v('#n_hw');if(b.status==='booked')b.status='done';
@@ -2365,8 +2395,8 @@ document.addEventListener('submit',e=>{const f=e.target;const v=s=>{const el=f.q
   else if(f.id==='ctl2f'){e.preventDefault();const h0=+v('#c_h0'),h1=+v('#c_h1');if(h1<=h0){toast('The end time must be after the start time');return}S.set.hours=[h0,h1];S.set.lang=v('#c_lang');S.set.remind=v('#c_rem');S.set.notebook=$('#c_nb').checked;S.set.league=$('#c_lg').checked;S.set.autopilot=$('#c_ap').checked;
     S.set.a11y={dys:$('#c_dys').checked,contrast:$('#c_hc').checked,big:$('#c_big').checked};APC=null;save();render();toast('Settings saved')}
   else if(f.id==='otpf'){e.preventDefault();if(v('#otpin')===OTP){F.verify={method:'phone code (simulated)',at:Date.now()};OTP=null;clogAdd('Parent verified (phone code, simulated)');render();toast('Verified (simulated)')}else toast('That code did not match')}
-  else if(f.id==='purf'){e.preventDefault();const pu=purposes();for(const k of ['ai','rec','photo','research'])pu[k]=$('#pu_'+k).checked;F.purposes=pu;if(!pu.photo)for(const id of F.kids){KIDS[id].set.notebook=false;persist(id)}clogAdd('Consent choices: '+Object.entries(pu).filter(([k,x])=>x).map(([k])=>k).join(', '));render();toast('Choices saved, with a receipt')}
-  else if(f.id==='cso'){e.preventDefault();F.concerns=F.concerns||[];F.concerns.push({t:Date.now(),from:'Parent (privacy page)',tutor:'',x:v('#csotx').slice(0,400)});saveF();render();toast('Sent to the safety team')}
+  else if(f.id==='purf'){e.preventDefault();const pu=purposes();for(const k of ['ai','rec','photo','research']){const el=$('#pu_'+k);if(el)pu[k]=el.checked}F.purposes=pu;if(!pu.photo)for(const id of F.kids){KIDS[id].set.notebook=false;persist(id)}clogAdd('Consent choices: '+Object.entries(pu).filter(([k,x])=>x&&(k!=='rec'||STAFF_SCREENS)).map(([k])=>k).join(', '));render();toast('Choices saved, with a receipt')}
+  else if(f.id==='cso'){e.preventDefault();F.concerns=F.concerns||[];F.concerns.push({t:Date.now(),from:'Parent (privacy page)',tutor:'',x:v('#csotx').slice(0,400)});saveF();render();toast(LOCALNOTE())}
   else if(f.id==='sylf'){e.preventDefault();SYL={b:v('#sy_b'),c:+v('#sy_c')};render()}
   else if(f.id==='thwf'){e.preventDefault();const T=TT();T.hw.push({id:'h'+Date.now().toString(36),skill:v('#th_s'),n:+v('#th_n'),t:Date.now(),due:Date.now()+(+v('#th_d'))*86400000,res:{}});saveT(T);render();toast('Homework set. Each child gets different questions.')}
   else if(f.id==='mcf'){e.preventDefault();const r=checkMath(v('#mcin'));$('#mcout').textContent=r.n?(r.ok?`All ${r.n} sum${r.n>1?'s are':' is'} correct.`:`Wrong: ${r.bad.join('; ')}. This reply would be blocked.`):'No sums found.'}
